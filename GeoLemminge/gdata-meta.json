@@ -1,0 +1,349 @@
+{
+ "palette": [
+  [
+   222,
+   203,
+   159
+  ],
+  [
+   217,
+   178,
+   95
+  ],
+  [
+   183,
+   174,
+   153
+  ],
+  [
+   190,
+   135,
+   41
+  ],
+  [
+   136,
+   133,
+   123
+  ],
+  [
+   116,
+   119,
+   119
+  ],
+  [
+   108,
+   113,
+   100
+  ],
+  [
+   174,
+   87,
+   44
+  ],
+  [
+   132,
+   92,
+   53
+  ],
+  [
+   145,
+   66,
+   33
+  ],
+  [
+   92,
+   94,
+   87
+  ],
+  [
+   73,
+   79,
+   60
+  ],
+  [
+   62,
+   59,
+   52
+  ],
+  [
+   57,
+   29,
+   19
+  ],
+  [
+   57,
+   0,
+   136
+  ],
+  [
+   0,
+   0,
+   0
+  ]
+ ],
+ "levels": [
+  {
+   "german": "Treppenbauer",
+   "english": "Builders",
+   "height": 320,
+   "initial": 10,
+   "required": 1,
+   "spawn_interval": 43,
+   "supplies": [
+    3,
+    15,
+    3,
+    3,
+    3,
+    0
+   ],
+   "hatches": [
+    [
+     120,
+     184,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     448,
+     176
+    ]
+   ],
+   "solid": 69072,
+   "steel": 9136,
+   "solid_rle": 3984,
+   "steel_rle": 3394
+  },
+  {
+   "german": "Horizontalbohrer",
+   "english": "Bashers",
+   "height": 320,
+   "initial": 5,
+   "required": 5,
+   "spawn_interval": 42,
+   "supplies": [
+    0,
+    0,
+    30,
+    0,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     24,
+     136,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     520,
+     264
+    ]
+   ],
+   "solid": 100990,
+   "steel": 1385,
+   "solid_rle": 3023,
+   "steel_rle": 1826
+  },
+  {
+   "german": "Vertikalgraeber",
+   "english": "Diggers",
+   "height": 400,
+   "initial": 20,
+   "required": 10,
+   "spawn_interval": 15,
+   "supplies": [
+    0,
+    0,
+    0,
+    20,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     96,
+     176,
+     1
+    ],
+    [
+     504,
+     176,
+     -1
+    ]
+   ],
+   "goals": [
+    [
+     320,
+     384
+    ]
+   ],
+   "solid": 92979,
+   "steel": 44138,
+   "solid_rle": 3712,
+   "steel_rle": 2336
+  },
+  {
+   "german": "Hacker und Platformer",
+   "english": "Miners",
+   "height": 368,
+   "initial": 5,
+   "required": 5,
+   "spawn_interval": 57,
+   "supplies": [
+    0,
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   "hatches": [
+    [
+     34,
+     34,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     240,
+     352
+    ]
+   ],
+   "solid": 139266,
+   "steel": 47079,
+   "solid_rle": 3706,
+   "steel_rle": 2352
+  },
+  {
+   "german": "Teststrecke",
+   "english": "Test track",
+   "height": 320,
+   "initial": 5,
+   "required": 3,
+   "spawn_interval": 30,
+   "supplies": [
+    3,
+    5,
+    3,
+    3,
+    3,
+    3
+   ],
+   "hatches": [
+    [
+     96,
+     240,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     528,
+     256
+    ]
+   ],
+   "solid": 44288,
+   "steel": 1792,
+   "solid_rle": 2408,
+   "steel_rle": 2344
+  }
+ ],
+ "sprite_palette": [
+  [
+   255,
+   255,
+   255
+  ],
+  [
+   255,
+   255,
+   0
+  ],
+  [
+   231,
+   227,
+   231
+  ],
+  [
+   255,
+   195,
+   165
+  ],
+  [
+   253,
+   194,
+   18
+  ],
+  [
+   225,
+   192,
+   64
+  ],
+  [
+   210,
+   210,
+   0
+  ],
+  [
+   0,
+   192,
+   0
+  ],
+  [
+   160,
+   160,
+   160
+  ],
+  [
+   160,
+   128,
+   40
+  ],
+  [
+   101,
+   95,
+   72
+  ],
+  [
+   255,
+   80,
+   80
+  ],
+  [
+   0,
+   128,
+   128
+  ],
+  [
+   80,
+   80,
+   80
+  ],
+  [
+   192,
+   0,
+   0
+  ],
+  [
+   0,
+   64,
+   96
+  ]
+ ],
+ "sprites": {
+  "Faller": 3,
+  "Splat": 5,
+  "Exiter": 6,
+  "Walker": 6,
+  "Blocker": 7,
+  "Builder": 8,
+  "Basher": 8,
+  "Miner": 12,
+  "Digger": 10
+ }
+}

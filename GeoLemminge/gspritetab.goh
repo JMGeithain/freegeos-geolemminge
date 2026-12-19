@@ -1,0 +1,19 @@
+/* Erzeugt von tools/convert_lix.py: Sprite-Tabellen. */
+static const optr spriteFallerR[3] = { @BmpFallerR0, @BmpFallerR1, @BmpFallerR2 };
+static const optr spriteFallerL[3] = { @BmpFallerL0, @BmpFallerL1, @BmpFallerL2 };
+static const optr spriteSplatR[5] = { @BmpSplatR0, @BmpSplatR1, @BmpSplatR2, @BmpSplatR3, @BmpSplatR4 };
+static const optr spriteSplatL[5] = { @BmpSplatL0, @BmpSplatL1, @BmpSplatL2, @BmpSplatL3, @BmpSplatL4 };
+static const optr spriteExiterR[6] = { @BmpExiterR0, @BmpExiterR1, @BmpExiterR2, @BmpExiterR3, @BmpExiterR4, @BmpExiterR5 };
+static const optr spriteExiterL[6] = { @BmpExiterL0, @BmpExiterL1, @BmpExiterL2, @BmpExiterL3, @BmpExiterL4, @BmpExiterL5 };
+static const optr spriteWalkerR[6] = { @BmpWalkerR0, @BmpWalkerR1, @BmpWalkerR2, @BmpWalkerR3, @BmpWalkerR4, @BmpWalkerR5 };
+static const optr spriteWalkerL[6] = { @BmpWalkerL0, @BmpWalkerL1, @BmpWalkerL2, @BmpWalkerL3, @BmpWalkerL4, @BmpWalkerL5 };
+static const optr spriteBlockerR[7] = { @BmpBlockerR0, @BmpBlockerR1, @BmpBlockerR2, @BmpBlockerR3, @BmpBlockerR4, @BmpBlockerR5, @BmpBlockerR6 };
+static const optr spriteBlockerL[7] = { @BmpBlockerL0, @BmpBlockerL1, @BmpBlockerL2, @BmpBlockerL3, @BmpBlockerL4, @BmpBlockerL5, @BmpBlockerL6 };
+static const optr spriteBuilderR[8] = { @BmpBuilderR0, @BmpBuilderR1, @BmpBuilderR2, @BmpBuilderR3, @BmpBuilderR4, @BmpBuilderR5, @BmpBuilderR6, @BmpBuilderR7 };
+static const optr spriteBuilderL[8] = { @BmpBuilderL0, @BmpBuilderL1, @BmpBuilderL2, @BmpBuilderL3, @BmpBuilderL4, @BmpBuilderL5, @BmpBuilderL6, @BmpBuilderL7 };
+static const optr spriteBasherR[8] = { @BmpBasherR0, @BmpBasherR1, @BmpBasherR2, @BmpBasherR3, @BmpBasherR4, @BmpBasherR5, @BmpBasherR6, @BmpBasherR7 };
+static const optr spriteBasherL[8] = { @BmpBasherL0, @BmpBasherL1, @BmpBasherL2, @BmpBasherL3, @BmpBasherL4, @BmpBasherL5, @BmpBasherL6, @BmpBasherL7 };
+static const optr spriteMinerR[12] = { @BmpMinerR0, @BmpMinerR1, @BmpMinerR2, @BmpMinerR3, @BmpMinerR4, @BmpMinerR5, @BmpMinerR6, @BmpMinerR7, @BmpMinerR8, @BmpMinerR9, @BmpMinerR10, @BmpMinerR11 };
+static const optr spriteMinerL[12] = { @BmpMinerL0, @BmpMinerL1, @BmpMinerL2, @BmpMinerL3, @BmpMinerL4, @BmpMinerL5, @BmpMinerL6, @BmpMinerL7, @BmpMinerL8, @BmpMinerL9, @BmpMinerL10, @BmpMinerL11 };
+static const optr spriteDiggerR[10] = { @BmpDiggerR0, @BmpDiggerR1, @BmpDiggerR2, @BmpDiggerR3, @BmpDiggerR4, @BmpDiggerR5, @BmpDiggerR6, @BmpDiggerR7, @BmpDiggerR8, @BmpDiggerR9 };
+static const optr spriteDiggerL[10] = { @BmpDiggerL0, @BmpDiggerL1, @BmpDiggerL2, @BmpDiggerL3, @BmpDiggerL4, @BmpDiggerL5, @BmpDiggerL6, @BmpDiggerL7, @BmpDiggerL8, @BmpDiggerL9 };

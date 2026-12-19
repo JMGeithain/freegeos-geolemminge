@@ -1,0 +1,1721 @@
+/***********************************************************************
+ *
+ *  PROJEKT:   GeoLemminge 0.4 (Prototyp) fuer FreeGEOS
+ *  DATEI:     glemming.goc
+ *
+ *  Lemmings-aehnliches Spiel nach Lix von Simon Naarmann.
+ *  Grafiken, Sprites und das Tutorial-Level "Builders" stammen
+ *  aus den CC0-Daten des Lix-Projekts; die GEOS-Umsetzung und
+ *  die Spiellogik sind neu geschrieben (kein D/Allegro-Port).
+ *
+ *  So liest sich diese Datei:
+ *    1. Klassen und Nachrichten.
+ *    2. Oberflaeche: echte Menues, echte Knoepfe, Info-Dialog.
+ *    3. Zustand und Levelstart.
+ *    4. Zeichnen mit Doppelpufferung (Rainers Prinzip):
+ *       Die ruhende Landschaft steht im Szenen-Cache. Jeder
+ *       Bildschritt wird zuerst vollstaendig im zweiten
+ *       Puffer zusammengesetzt (Landschafts-Ausschnitt plus
+ *       alle betroffenen Figuren) und dann mit einem
+ *       einzigen Blit am Stueck auf den Bildschirm gegeben.
+ *       Auf dem Bildschirm wird nie eine Figur geloescht
+ *       oder einzeln ersetzt - so flackert nichts.
+ *    5. Ablauf: Timer (15 Physikschritte je Sekunde), Maus
+ *       (Faehigkeit waehlen und Figur anklicken), Tastatur.
+ *
+ *  Die reine Logik steht in glogic.goh und wird vom Host-
+ *  Pruefstand in test/ mitgeprueft. Umlaute stehen in den
+ *  Texten als Oktalwerte des GEOS-Zeichensatzes:
+ *  \212=ae \232=oe \237=ue \247=ss \200=Ae \205=Oe \206=Ue.
+ *
+ *  2026 (c) Johannes Moeller, Syhra
+ *  Lix-Daten: CC0, siehe LIZENZ.TXT im Paket.
+ *
+ ***********************************************************************/
+
+@include <stdapp.goh>
+@include <Objects/helpCC.goh>
+@include <Objects/clipbrd.goh>
+#include <timer.h>
+#include <string.h>
+#include <input.h>
+
+#define HELP_FILE "GeoLemminge Hilfe"
+
+/* Reine Spiellogik und Kollisionsmasken. */
+@include "glogic.goh"
+
+/***********************************************************************
+ *              Klassen
+ ***********************************************************************/
+
+@class GProcessClass, GenProcessClass;
+@endc;
+
+@class GContentClass, VisContentClass;
+    @message void MSG_GL_REDRAW();
+@endc;
+
+@class GGameClass, VisClass;
+    @message void MSG_GL_TICK();
+    @message void MSG_GL_PAUSE();
+    @message void MSG_GL_RESTART();
+    @message void MSG_GL_FULLSCREEN();
+    @message (GEN_ITEM_GROUP_APPLY_MSG) MSG_GL_SET_LEVEL;
+    @message (GEN_ITEM_GROUP_APPLY_MSG) MSG_GL_SET_COLORS;
+    @message void MSG_GL_KEY(word character, word flags, word state);
+@endc;
+
+@classdecl GProcessClass, neverSaved;
+@classdecl GContentClass;
+@classdecl GGameClass;
+
+/***********************************************************************
+ *              Ressourcen: Symbol, Texte, Bilder
+ ***********************************************************************/
+
+@start AppResource;
+@object GenApplicationClass GApp = {
+    GI_visMoniker = list { @GTextMoniker, @GLargeIconMoniker,
+                           @GSmallIconMoniker, @GTinyIconMoniker,
+                           @GMiniIconMoniker };
+    GI_comp = @GPrimary;
+    gcnList(MANUFACTURER_ID_GEOWORKS, GAGCNLT_WINDOWS) = @GPrimary;
+    ATTR_GEN_HELP_FILE = HELP_FILE;
+}
+@visMoniker GTextMoniker = "GeoLemminge";
+@end AppResource;
+
+@start ICONRESOURCE, data;
+@include "gicon.goh"
+/* Johannes' JME-Logo, exakt wie in GeoDrum/GeoWeihnacht
+ * (glogo.goh bytegleich uebernommen, 72 x 72, nur Schwarz/
+ * Weiss/Dunkelgrau). */
+@include "glogo.goh"
+@end ICONRESOURCE;
+
+@start StringsUI, data;
+@chunk char StrPause[]    = "Pause";
+@chunk char StrWeiter[]   = "Weiter";
+@chunk char StrLevel0[]   = "Treppenbauer (Tutorial)";
+@chunk char StrLevel1[]   = "Horizontalbohrer (Tutorial)";
+@chunk char StrLevel2[]   = "Vertikalgr\212ber (Tutorial)";
+@chunk char StrLevel3[]   = "Hacker (Tutorial)";
+@chunk char StrLevel4[]   = "Teststrecke";
+@end StringsUI;
+
+/* Levelbilder streifenweise (je 640 x 80), Sprites mit Maske.
+ * Hoehen: 320 = 4 Streifen, 368/400 = 5 Streifen. */
+@start LevelBmp0A, data;
+@include "glevel0a.goh"
+@end LevelBmp0A;
+@start LevelBmp0B, data;
+@include "glevel0b.goh"
+@end LevelBmp0B;
+@start LevelBmp0C, data;
+@include "glevel0c.goh"
+@end LevelBmp0C;
+@start LevelBmp0D, data;
+@include "glevel0d.goh"
+@end LevelBmp0D;
+@start LevelBmp1A, data;
+@include "glevel1a.goh"
+@end LevelBmp1A;
+@start LevelBmp1B, data;
+@include "glevel1b.goh"
+@end LevelBmp1B;
+@start LevelBmp1C, data;
+@include "glevel1c.goh"
+@end LevelBmp1C;
+@start LevelBmp1D, data;
+@include "glevel1d.goh"
+@end LevelBmp1D;
+@start LevelBmp2A, data;
+@include "glevel2a.goh"
+@end LevelBmp2A;
+@start LevelBmp2B, data;
+@include "glevel2b.goh"
+@end LevelBmp2B;
+@start LevelBmp2C, data;
+@include "glevel2c.goh"
+@end LevelBmp2C;
+@start LevelBmp2D, data;
+@include "glevel2d.goh"
+@end LevelBmp2D;
+@start LevelBmp2E, data;
+@include "glevel2e.goh"
+@end LevelBmp2E;
+@start LevelBmp3A, data;
+@include "glevel3a.goh"
+@end LevelBmp3A;
+@start LevelBmp3B, data;
+@include "glevel3b.goh"
+@end LevelBmp3B;
+@start LevelBmp3C, data;
+@include "glevel3c.goh"
+@end LevelBmp3C;
+@start LevelBmp3D, data;
+@include "glevel3d.goh"
+@end LevelBmp3D;
+@start LevelBmp3E, data;
+@include "glevel3e.goh"
+@end LevelBmp3E;
+@start LevelBmp4A, data;
+@include "glevel4a.goh"
+@end LevelBmp4A;
+@start LevelBmp4B, data;
+@include "glevel4b.goh"
+@end LevelBmp4B;
+@start LevelBmp4C, data;
+@include "glevel4c.goh"
+@end LevelBmp4C;
+@start LevelBmp4D, data;
+@include "glevel4d.goh"
+@end LevelBmp4D;
+@start SpriteRes, data;
+@include "gsprites.goh"
+@end SpriteRes;
+
+/* Kollisionsmasken als Datenressource, damit das feste
+ * Datensegment (dgroup) klein bleibt. */
+@start MaskRes, data;
+@include "glevelmask.goh"
+@end MaskRes;
+
+/* Tabellen mit den Chunk-Adressen der Spritebilder. */
+@include "gspritetab.goh"
+static const optr levelStrips[GL_NLEVEL][5] = {
+    { @BmpLevel0Strip0, @BmpLevel0Strip1, @BmpLevel0Strip2,
+      @BmpLevel0Strip3, @BmpLevel0Strip0 },
+    { @BmpLevel1Strip0, @BmpLevel1Strip1, @BmpLevel1Strip2,
+      @BmpLevel1Strip3, @BmpLevel1Strip0 },
+    { @BmpLevel2Strip0, @BmpLevel2Strip1, @BmpLevel2Strip2,
+      @BmpLevel2Strip3, @BmpLevel2Strip4 },
+    { @BmpLevel3Strip0, @BmpLevel3Strip1, @BmpLevel3Strip2,
+      @BmpLevel3Strip3, @BmpLevel3Strip4 },
+    { @BmpLevel4Strip0, @BmpLevel4Strip1, @BmpLevel4Strip2,
+      @BmpLevel4Strip3, @BmpLevel4Strip0 }
+};
+/* Masken je Level (solid, Stahl) als Chunk-Tabelle. */
+static const optr levelMasks[GL_NLEVEL][2] = {
+    { @level0SolidRle, @level0SteelRle },
+    { @level1SolidRle, @level1SteelRle },
+    { @level2SolidRle, @level2SteelRle },
+    { @level3SolidRle, @level3SteelRle },
+    { @level4SolidRle, @level4SteelRle }
+};
+static const optr skillIcons[GL_NSKILL] = {
+    @BmpSkillBlocker, @BmpSkillBuilder, @BmpSkillBasher,
+    @BmpSkillDigger, @BmpSkillMiner, @BmpSkillExploder
+};
+
+/***********************************************************************
+ *              Oberflaeche
+ ***********************************************************************/
+
+@start Interface;
+
+/* Hauptfenster: Menues, Spielflaeche und echte Knoepfe darunter.
+ * Die Spielflaeche startet so gross, dass das 640 x 320 grosse
+ * Level samt Faehigkeitenleiste auf 640 x 480 passt; sie waechst
+ * mit dem Fenster und skaliert das Level entsprechend. */
+@object GenPrimaryClass GPrimary = {
+    GI_comp = @GFileMenu, @GGameMenu, @GViewMenu,
+              @GView, @GToolbar, @GAboutDialog;
+    HINT_SIZE_WINDOW_AS_DESIRED;
+    HINT_CENTER_WINDOW;
+    ATTR_GEN_HELP_CONTEXT = "TOC";
+}
+
+/* Datei-Menue: Info (Beenden fuegt die Oberflaeche selbst an). */
+@object GenInteractionClass GFileMenu = {
+    GI_comp = @GInfoTrigger;
+    GII_visibility = GIV_POPUP;
+    ATTR_GEN_INTERACTION_GROUP_TYPE = (GIGT_FILE_MENU);
+}
+@object GenTriggerClass GInfoTrigger = {
+    GI_visMoniker = 'I', "Info \237ber GeoLemminge";
+    GTI_destination = @GAboutDialog;
+    GTI_actionMsg = MSG_GEN_INTERACTION_INITIATE;
+    HINT_TRIGGER_BRINGS_UP_WINDOW;
+}
+
+/* Info-Dialog wie bei Johannes' anderen Programmen: modal,
+ * mit seinem JME-Logo, Version, Herkunft und OK; ESC
+ * schliesst ihn (IC_OK plus ESC-Kuerzel und KBD-Suchpfad).
+ * Mit 72 Pixel Logo bleibt der Dialog auch auf 640 x 480
+ * vollstaendig sichtbar. */
+@object GenInteractionClass GAboutDialog = {
+    GI_visMoniker = "Info \237ber GeoLemminge";
+    GI_comp = @GAboutLine1, @GAboutLine2, @GAboutLogoGlyph,
+              @GAboutLine4, @GAboutLine5, @GAboutLine6, @GAboutOK;
+    GII_visibility = GIV_DIALOG;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+    HINT_CENTER_CHILDREN_HORIZONTALLY;
+}
+@object GenGlyphClass GAboutLine1 = { GI_visMoniker = "GeoLemminge"; }
+@object GenGlyphClass GAboutLine2 = { GI_visMoniker = "Version 0.4 (Prototyp)"; }
+@object GenGlyphClass GAboutLogoGlyph = {
+    GI_visMoniker = list { @GAboutLogo };
+}
+@object GenGlyphClass GAboutLine4 = {
+    GI_visMoniker = "Nach Lix von Simon Naarmann (CC0-Daten)";
+}
+@object GenGlyphClass GAboutLine5 = { GI_visMoniker = "2026 \251 by M\232llerjaner"; }
+@object GenGlyphClass GAboutLine6 = { GI_visMoniker = "Johannes M\232ller, Syhra"; }
+@object GenTriggerClass GAboutOK = {
+    GI_visMoniker = "OK";
+    GI_attrs = @default | GA_SIGNAL_INTERACTION_COMPLETE
+                        | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = { IC_OK };
+    HINT_SEEK_REPLY_BAR;
+    HINT_DEFAULT_DEFAULT_ACTION;
+}
+
+/* Spiel-Menue: Pause, Neustart und Levelwahl. */
+@object GenInteractionClass GGameMenu = {
+    GI_visMoniker = 'S', "Spiel";
+    GI_comp = @GPauseTrigger, @GRestartTrigger, @GLevelGroup;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass GPauseTrigger = {
+    GI_visMoniker = 'P', "Pause / Weiter";
+    GTI_destination = @GGame;
+    GTI_actionMsg = MSG_GL_PAUSE;
+}
+@object GenTriggerClass GRestartTrigger = {
+    GI_visMoniker = 'N', "Neustart";
+    GTI_destination = @GGame;
+    GTI_actionMsg = MSG_GL_RESTART;
+}
+@object GenInteractionClass GLevelGroup = {
+    GI_comp = @GLevelList;
+    GII_visibility = GIV_SUB_GROUP;
+}
+@object GenItemGroupClass GLevelList = {
+    GI_comp = @GLevel0Item, @GLevel1Item, @GLevel2Item,
+              @GLevel3Item, @GLevel4Item;
+    GIGI_selection = 0;
+    GIGI_destination = @GGame;
+    GIGI_applyMsg = MSG_GL_SET_LEVEL;
+}
+@object GenItemClass GLevel0Item = {
+    GI_visMoniker = 'T', "Treppenbauer (Tutorial)";
+    GII_identifier = 0;
+}
+@object GenItemClass GLevel1Item = {
+    GI_visMoniker = 'H', "Horizontalbohrer (Tutorial)";
+    GII_identifier = 1;
+}
+@object GenItemClass GLevel2Item = {
+    GI_visMoniker = 'V', "Vertikalgr\212ber (Tutorial)";
+    GII_identifier = 2;
+}
+@object GenItemClass GLevel3Item = {
+    GI_visMoniker = 'a', "Hacker (Tutorial)";
+    GII_identifier = 3;
+}
+@object GenItemClass GLevel4Item = {
+    GI_visMoniker = 'e', "Teststrecke";
+    GII_identifier = 4;
+}
+
+/* Ansicht-Menue: Farbtiefe und Vollbild. */
+@object GenInteractionClass GViewMenu = {
+    GI_visMoniker = 'A', "Ansicht";
+    GI_comp = @GFullTrigger, @GColorGroup;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass GFullTrigger = {
+    GI_visMoniker = 'V', "Vollbild ein/aus (F11)";
+    GTI_destination = @GGame;
+    GTI_actionMsg = MSG_GL_FULLSCREEN;
+}
+@object GenInteractionClass GColorGroup = {
+    GI_comp = @GColorList;
+    GII_visibility = GIV_SUB_GROUP;
+}
+@object GenItemGroupClass GColorList = {
+    GI_comp = @GCol16, @GColRGB;
+    GIGI_selection = 1;
+    GIGI_destination = @GGame;
+    GIGI_applyMsg = MSG_GL_SET_COLORS;
+}
+@object GenItemClass GCol16 = {
+    GI_visMoniker = 'F', "16 Farben";
+    GII_identifier = 0;
+}
+@object GenItemClass GColRGB = {
+    GI_visMoniker = 'F', "256 Farben";
+    GII_identifier = 1;
+}
+
+/* Kein Hilfe-Menue: Johannes' Wunsch vom 19.12.2026 - oben
+ * im Fenster ist bereits das Fragezeichen der Oberflaeche,
+ * das die Hilfe oeffnet. Info steht im Datei-Menue. */
+
+/* Spielflaeche: waechst mit dem Fenster, bekommt Tastatur und
+ * Maus. Anfangs 624 x 392, damit sie auf 640 x 480 samt Menues
+ * und Knopfleiste passt. */
+@object GenViewClass GView = {
+    GVI_content = @GContent;
+    GVI_attrs = @default | GVA_FOCUSABLE | GVA_SEND_ALL_KBD_CHARS;
+    GVI_color = { C_BLACK, 0, 0, 0 };
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+    HINT_INITIAL_SIZE = { SST_PIXELS | 624, SST_PIXELS | 392, 0 };
+    HINT_MINIMUM_SIZE = { SST_PIXELS | 480, SST_PIXELS | 320, 0 };
+    HINT_DEFAULT_FOCUS;
+    HINT_DEFAULT_TARGET;
+}
+
+/* Echte Knopfleiste unter der Spielflaeche. */
+@object GenInteractionClass GToolbar = {
+    GI_comp = @GPauseBtn, @GRestartBtn;
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+    HINT_CENTER_CHILDREN_VERTICALLY;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_FULL_JUSTIFY_CHILDREN_HORIZONTALLY;
+}
+@object GenTriggerClass GPauseBtn = {
+    GI_visMoniker = 'P', "Pause";
+    GTI_destination = @GGame;
+    GTI_actionMsg = MSG_GL_PAUSE;
+}
+@object GenTriggerClass GRestartBtn = {
+    GI_visMoniker = 'N', "Neustart";
+    GTI_destination = @GGame;
+    GTI_actionMsg = MSG_GL_RESTART;
+}
+/* Auch kein Hilfe-Knopf mehr: Er loeste dieselbe Hilfe aus
+ * wie das Fragezeichen oben und zeigte mangels Hilfedatei
+ * noch nichts. Pause und Neustart bleiben. */
+
+@end Interface;
+
+@start Content;
+@object GContentClass GContent = {
+    VCI_comp = @GGame;
+    VCNI_view = GView;
+    VCNI_attrs = @default | VCNA_SAME_WIDTH_AS_VIEW | VCNA_SAME_HEIGHT_AS_VIEW;
+}
+@object GGameClass GGame = {
+}
+@end Content;
+
+/***********************************************************************
+ *              Zustand
+ ***********************************************************************/
+
+/* Spielzustand und Maskenpuffer. Die drei Masken (fest, Stahl,
+ * vorheriger Stand fuer das Teil-Neuzeichnen) liegen in einem
+ * Speicherblock, weil sie zusammen rund 77 KB gross sind. */
+static GeoGame game;
+static MemHandle maskBlocks[3];
+static byte *prevSolid;
+static byte sLevel;
+static byte sSkill;             /* gewaehlte Faehigkeit */
+static byte sRgb = 1;           /* 1 = Echtfarben, 0 = 16 Farben */
+static byte sStarted;           /* Level schon aufgesetzt? */
+static byte sWindowOpen;        /* Ansicht schon geoeffnet? */
+/* Groesse, in der zuletzt ein fertiges Bild auf dem
+ * Bildschirm stand. Der Timer zeichnet nur dann ganz neu,
+ * wenn die aktuelle Groesse davon abweicht (0.2 zeichnete
+ * nach jedem Umschalten zusaetzlich im Timer noch einmal
+ * alles neu - Teil des sichtbaren Neuaufbaus). */
+static sword sPaintedW, sPaintedH;
+static sword sFullW, sFullH; /* gelernte Vollbild-Ansichtsgroesse */
+static sword sWinW, sWinH;   /* gelernte Fenster-Ansichtsgroesse */
+static byte sPrevSaved;         /* gerettet vor dem Schritt */
+static byte sPrevActive;        /* unterwegs vor dem Schritt */
+
+/* Flaeche: Groesse, Ursprung im Fenster, Zeichenkontext. */
+static sword W = 624, H = 392;
+static sword orgX, orgY;
+static GStateHandle curGs;
+
+/* Doppelpufferung gegen das Figuren-Flackern (0.1 loeschte
+ * die Figurenflaeche auf dem Bildschirm und malte die
+ * Sprites danach einzeln direkt darauf - auf langsamer
+ * Hardware sichtbar als Blinken jeder Figur):
+ *   sBuf = ruhende Szene (Landschaft, Leiste, Statuszeile)
+ *   sFrm = Bildpuffer: Hier wird jeder geaenderte Bereich
+ *          erst komplett zusammengesetzt (Szenen-Ausschnitt
+ *          plus alle betroffenen Figuren und ggf. Banner)
+ *          und dann mit EINEM Blit auf den Bildschirm
+ *          gegeben. Der Bildschirm sieht nie einen
+ *          Zwischenstand ohne Figuren.
+ *
+ * Gegen den Schwarz-Neuaufbau beim Umschalten (0.2 warf bei
+ * jeder Geometrieaenderung beide Puffer weg, baute die
+ * Szene sekundenlang neu auf und zeigte solange die
+ * schwarze View-Flaeche) gilt seit 0.3:
+ *   - Puffer werden nie wegen einer Groessenaenderung
+ *     verworfen. Sie sind Kapazitaets-Puffer (sBufW/sBufH
+ *     ist die angelegte Groesse, W/H die aktuelle Ansicht)
+ *     und wachsen nur, wenn die Ansicht groesser wird.
+ *   - Es gibt zwei Szenen-Slots: den aktiven (sBuf) und
+ *     einen zweiten (sAlt) fuer die andere Ansichtsgroesse
+ *     (Fenster bzw. Vollbild). Zurueckschalten findet die
+ *     fertige Szene im zweiten Slot und braucht nur noch
+ *     Leiste/Status/Gelaendeaenderungen aufzufrischen.
+ *   - Muss eine Szene doch neu aufgebaut werden, steht
+ *     vorher sofort das letzte fertige Bild (sFrm) als
+ *     Platzhalter auf dem Bildschirm, statt Schwarz. */
+static VMBlockHandle sBufBlock;
+static GStateHandle sBufGs;
+static sword sBufW, sBufH;      /* Kapazitaet des Szenen-Puffers */
+static sword sSceneW, sSceneH;  /* Groesse der Szene darin */
+static byte sSceneLevel;        /* Level der Szene darin */
+static byte sBufRgb, sBufValid;
+static VMBlockHandle sAltBlock;
+static GStateHandle sAltGs;
+static sword sAltW, sAltH;      /* Kapazitaet des zweiten Slots */
+static sword sAltSceneW, sAltSceneH;
+static byte sAltLevel, sAltRgb, sAltValid;
+static VMBlockHandle sFrmBlock;
+static GStateHandle sFrmGs;
+static sword sFrmCapW, sFrmCapH; /* Kapazitaet des Bildpuffers */
+static byte sFrmCapRgb;
+static sword sFrmW, sFrmH;      /* Groesse des letzten Bilds */
+static byte sFrmValid;          /* sFrm enthaelt ein fertiges Bild */
+static GStateHandle sScreenGs;
+
+/* Timer: 15 Physikschritte je Sekunde = alle 4 Timer-Ticks. */
+static Boolean sTimerPending;
+static TimerHandle sTimer;
+static word sTimerId;
+static dword sNextDue;
+
+#define STR(o) ((char *) LMemDeref(o))
+
+/* Faehigkeiten-Namen fuer die Leiste (GEOS-Zeichensatz). */
+static const char *skillNames[GL_NSKILL] = {
+    "Blocker", "Treppen", "Basher", "Gr\212ber", "Miner",
+    "Sprengen"
+};
+
+/* Logische Farben: 16-Farben-Index und RGB fuer Echtfarben. */
+#define CL_BG     0
+#define CL_PANEL  1
+#define CL_PANEL2 2
+#define CL_SEL    3
+#define CL_INK    4
+#define CL_WHITE  5
+#define CL_BRICK  6
+#define CL_BRICKD 7
+#define CL_GOOD   8
+#define CL_BAD    9
+#define NCOLORS   10
+static const byte colTab[NCOLORS][4] = {
+    { 0, 0x10, 0x10, 0x18 },    /* Hintergrund */
+    { 8, 0x38, 0x3C, 0x4C },    /* Leiste */
+    { 7, 0x58, 0x5E, 0x72 },    /* Zelle */
+    { 14, 0xF0, 0xC8, 0x30 },   /* Auswahl */
+    { 0, 0x14, 0x14, 0x14 },    /* Schrift dunkel */
+    { 15, 0xFF, 0xFF, 0xFF },   /* Schrift hell */
+    { 6, 0xC8, 0x64, 0x34 },    /* Treppenziegel */
+    { 4, 0x88, 0x3C, 0x1C },    /* Ziegel Schatten */
+    { 10, 0x40, 0xC0, 0x60 },   /* gewonnen */
+    { 12, 0xE0, 0x40, 0x40 }    /* verloren */
+};
+
+#pragma code_seg("DrawCode")
+
+static void GArea(byte c)
+{
+    if (sRgb) GrSetAreaColor(curGs, CF_RGB, colTab[c][1], colTab[c][2], colTab[c][3]);
+    else GrSetAreaColor(curGs, CF_INDEX, colTab[c][0], 0, 0);
+}
+static void GText(byte c)
+{
+    if (sRgb) GrSetTextColor(curGs, CF_RGB, colTab[c][1], colTab[c][2], colTab[c][3]);
+    else GrSetTextColor(curGs, CF_INDEX, colTab[c][0], 0, 0);
+}
+static void GLine(byte c)
+{
+    if (sRgb) GrSetLineColor(curGs, CF_RGB, colTab[c][1], colTab[c][2], colTab[c][3]);
+    else GrSetLineColor(curGs, CF_INDEX, colTab[c][0], 0, 0);
+}
+
+/* Systemschriften: Berkeley Text, Esquire Beschriftungen,
+ * Bison Zahlen, University Titel. */
+static void FontSet(FontID id, word size, Boolean bold)
+{
+    GrSetFont(curGs, id, MakeWWFixed(size));
+    GrSetTextStyle(curGs, bold ? TS_BOLD : 0, bold ? 0 : TS_BOLD);
+}
+
+static word UtoA(word v, char *buf)
+{
+    char t[6]; word n = 0, i;
+    do { t[n++] = (char) ('0' + v % 10); v /= 10; } while (v);
+    for (i = 0; i < n; i++) buf[i] = t[n-1-i];
+    buf[n] = 0;
+    return n;
+}
+
+static void TextCentered(sword cx, sword y, const char *s, word len)
+{
+    word w = GrTextWidth(curGs, s, len);
+    GrDrawText(curGs, cx - (sword) (w/2), y, s, len);
+}
+
+/***********************************************************************
+ *              Geometrie: Level ins Fenster einpassen
+ ***********************************************************************/
+
+/* Leiste und Statuszeile unten, darueber das Level so gross wie
+ * moeglich (Seitenverhaeltnis 640:Levelhoehe bleibt erhalten,
+ * Levelhoehen 320 bis 400). */
+static sword LevelH(void) { return game.levelH ? game.levelH : 320; }
+static sword SkillBarY(void) { return H - 88; }
+static sword StatusY(void) { return H - 30; }
+
+static void PlayGeom(sword *ox, sword *oy, sword *dw, sword *dh)
+{
+    sword availW = W - 8;
+    sword availH = SkillBarY() - 8;
+    if ((sdword) availW * LevelH() < (sdword) availH * GL_W) {
+        *dw = availW;
+        *dh = (sword) ((sdword) availW * LevelH() / GL_W);
+    } else {
+        *dh = availH;
+        *dw = (sword) ((sdword) availH * GL_W / LevelH());
+    }
+    *ox = (W - *dw) / 2;
+    *oy = 4 + (availH - *dh) / 2;
+}
+
+/* Logische Levelkoordinate in Fensterkoordinate umrechnen. */
+static sword MapX(short x)
+{
+    sword ox, oy, dw, dh;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    return ox + (sword) ((sdword) x * dw / GL_W);
+}
+static sword MapY(short y)
+{
+    sword ox, oy, dw, dh;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    return oy + (sword) ((sdword) y * dh / LevelH());
+}
+/* Umgekehrt fuer die Maus; FALSE ausserhalb des Levels. */
+static Boolean Unmap(sword px, sword py, short *lx, short *ly)
+{
+    sword ox, oy, dw, dh;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    if (px < ox || py < oy || px >= ox+dw || py >= oy+dh) return FALSE;
+    *lx = (short) ((sdword) (px-ox) * GL_W / dw);
+    *ly = (short) ((sdword) (py-oy) * LevelH() / dh);
+    return TRUE;
+}
+
+/* Skalierung als WWFixed (Festkomma) fuer GrApplyScale. */
+static dword ScaleFixed(void)
+{
+    sword ox, oy, dw, dh;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    return (dword) (((sdword) dw << 16) / GL_W);
+}
+
+/* Bitmap-Chunk zeichnen (Chunk sperren, zeichnen, freigeben). */
+static void DrawChunk(optr chunk, sword x, sword y)
+{
+    Bitmap *bm;
+    MemLock(OptrToHandle(chunk));
+    bm = (Bitmap *) LMemDeref(chunk);
+    GrDrawBitmap(curGs, x, y, bm, 0);
+    MemUnlock(OptrToHandle(chunk));
+}
+
+/***********************************************************************
+ *              Ruhende Szene in den Cache malen
+ ***********************************************************************/
+
+/* Landschaft: Bildstreifen (je 80 Punkte hoch) skaliert
+ * ausgeben, Anzahl je nach Levelhoehe. */
+static void PaintTerrain(void)
+{
+    sword ox, oy, dw, dh;
+    word strip;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    GArea(CL_BG);
+    GrFillRect(curGs, 0, 0, W, SkillBarY());
+    GrSaveState(curGs);
+    GrApplyTranslation(curGs, MakeWWFixed(ox), MakeWWFixed(oy));
+    GrApplyScale(curGs, ScaleFixed(), ScaleFixed());
+    for (strip = 0; strip * 80 < LevelH(); strip++) {
+        DrawChunk(levelStrips[sLevel][strip], 0, (sword) (strip * 80));
+    }
+    GrRestoreState(curGs);
+    GLine(CL_PANEL2);
+    GrDrawRect(curGs, ox-1, oy-1, ox+dw+1, oy+dh+1);
+}
+
+/* Eine Zelle der Faehigkeitenleiste. */
+static void SkillCellRect(word i, sword *l, sword *t, sword *r, sword *b)
+{
+    sword total = W - 16;
+    sword cw;
+    if (total > 600) total = 600;
+    cw = total / GL_NSKILL;
+    *l = (W - cw * GL_NSKILL) / 2 + (sword) i * cw;
+    *r = *l + cw - 4;
+    *t = SkillBarY() + 4;
+    *b = *t + 50;
+}
+
+static void PaintSkillBar(void)
+{
+    word i;
+    char buf[8];
+    GArea(CL_PANEL);
+    GrFillRect(curGs, 0, SkillBarY(), W, StatusY());
+    for (i = 0; i < GL_NSKILL; i++) {
+        sword l, t, r, b;
+        SkillCellRect(i, &l, &t, &r, &b);
+        GArea(i == sSkill ? CL_SEL : CL_PANEL2);
+        GrFillRoundRect(curGs, l, t, r, b, 5);
+        GLine(CL_INK);
+        GrDrawRoundRect(curGs, l, t, r, b, 5);
+        /* Symbol der Faehigkeit (Lix-Panelbild, 32 x 32). */
+        DrawChunk(skillIcons[i], l + 4, t + 9);
+        FontSet(FID_ESQUIRE, 10, i == sSkill);
+        GText(CL_INK);
+        GrDrawText(curGs, l + 40, t + 6, skillNames[i],
+                   strlen(skillNames[i]));
+        FontSet(FID_BISON, 14, TRUE);
+        GText(game.supplies[i] > 0 ? CL_INK : CL_BAD);
+        GrDrawText(curGs, l + 40, t + 24, buf,
+                   UtoA((word) game.supplies[i], buf));
+        FontSet(FID_BISON, 9, FALSE);
+        GText(CL_INK);
+        buf[0] = (char) ('1' + i); buf[1] = 0;
+        GrDrawText(curGs, r - 12, t + 4, buf, 1);
+    }
+}
+
+/* Statuszeile: Level, gerettet/noetig, unterwegs, Zustand. */
+static void PaintStatus(void)
+{
+    char buf[96];
+    word i = 0, n;
+    const char *p;
+    GArea(CL_PANEL);
+    GrFillRect(curGs, 0, StatusY(), W, H);
+    FontSet(FID_UNIVERSITY, 14, TRUE);
+    GText(CL_WHITE);
+    GrDrawText(curGs, 8, StatusY() + 6, "GeoLemminge", 11);
+    /* Text zusammensetzen: Level - gerettet a/b - unterwegs c */
+    p = STR(sLevel == 0 ? @StrLevel0 :
+            sLevel == 1 ? @StrLevel1 :
+            sLevel == 2 ? @StrLevel2 :
+            sLevel == 3 ? @StrLevel3 : @StrLevel4);
+    for (n = 0; p[n] && i < 40; n++) buf[i++] = p[n];
+    p = "  gerettet ";
+    for (n = 0; p[n]; n++) buf[i++] = p[n];
+    i += UtoA((word) game.saved, buf + i);
+    buf[i++] = '/';
+    i += UtoA((word) game.required, buf + i);
+    p = "  unterwegs ";
+    for (n = 0; p[n]; n++) buf[i++] = p[n];
+    i += UtoA((word) GlActive(&game), buf + i);
+    if (game.finished) {
+        p = game.won ? "  Geschafft!" : "  Nicht geschafft";
+        for (n = 0; p[n]; n++) buf[i++] = p[n];
+    } else if (game.paused) {
+        p = "  Pause";
+        for (n = 0; p[n]; n++) buf[i++] = p[n];
+    }
+    buf[i] = 0;
+    FontSet(FID_BERKELEY, 12, FALSE);
+    GText(game.finished ? (game.won ? CL_GOOD : CL_BAD) : CL_WHITE);
+    GrDrawText(curGs, 112, StatusY() + 8, buf, i);
+}
+
+static void PaintTerrainChange(Boolean full);
+
+static void PaintStaticScene(void)
+{
+    PaintTerrain();
+    PaintSkillBar();
+    PaintStatus();
+    /* Tunnel und Treppen gegen die Originalmaske nachmalen,
+     * damit sie Farb- und Groessenwechsel ueberleben. Nur
+     * das seit Levelstart geaenderte Rechteck durchsuchen,
+     * nicht die ganze Maske (siehe glogic.goh). */
+    if (sStarted) PaintTerrainChange(TRUE);
+    sSceneW = W; sSceneH = H; sSceneLevel = sLevel;
+    sBufValid = TRUE;
+}
+
+/* Gelaendeaenderung in den Cache uebernehmen: entfernte Punkte
+ * werden schwarz, neue Treppenpunkte ziegelrot. Verglichen wird
+ * mit dem Originalstand (prevSolid), damit Stahl und
+ * unveraendertes Gelaende ihr Bild behalten.
+ * full=TRUE heisst seit 0.3 nicht mehr "ganze Maske", sondern
+ * "alles seit Levelstart Geaenderte" (game.changeL..B). In
+ * 0.2 durchsuchte der Neuaufbau beim Umschalten alle
+ * 640 x 320 Punkte einzeln mit Funktionsaufruf je Punkt;
+ * solange das lief, stand das schwarze Fenster. Ohne
+ * Gelaendeaenderung ist hier jetzt gar nichts zu tun.
+ * Die Maskenbits werden direkt gelesen, MapY nur je Zeile. */
+static void PaintTerrainChange(Boolean full)
+{
+    short x, y;
+    short l = full ? game.changeL : game.dirtyL;
+    short t = full ? game.changeT : game.dirtyT;
+    short r = full ? game.changeR : game.dirtyR;
+    short b = full ? game.changeB : game.dirtyB;
+    if (full && !game.changed) return;
+    if (!full && !game.dirty) return;
+    for (y = t; y < b; y++) {
+        long row = (long) y * GL_W;
+        sword wy0 = MapY(y);
+        sword wy1 = MapY((short) (y + 1)) + 1;
+        x = l;
+        while (x < r) {
+            long idx = row + x;
+            int was = (prevSolid[idx >> 3] >> (idx & 7)) & 1;
+            int now = (game.solid[idx >> 3] >> (idx & 7)) & 1;
+            short x0;
+            if (was == now) { x++; continue; }
+            x0 = x;
+            while (x < r) {
+                long j = row + x;
+                int w2 = (prevSolid[j >> 3] >> (j & 7)) & 1;
+                int n2 = (game.solid[j >> 3] >> (j & 7)) & 1;
+                if (w2 == n2 || n2 != now) break;
+                x++;
+            }
+            GArea(now ? CL_BRICK : CL_BG);
+            GrFillRect(curGs, MapX(x0), wy0, MapX(x) + 1, wy1);
+        }
+    }
+    if (!full) game.dirty = 0;
+}
+
+/***********************************************************************
+ *              Cache und Figuren-Ueberlagerung
+ ***********************************************************************/
+
+typedef struct { sword l, t, r, b; } DirtyRect;
+
+/* Beide Szenen-Slots als veraltet markieren (Levelstart,
+ * Farbwechsel). Die Puffer bleiben angelegt; nur ihr
+ * Inhalt wird beim naechsten Zeichnen ersetzt - vorher
+ * steht der Platzhalter auf dem Bildschirm. */
+static void InvalidateCache(void)
+{
+    sBufValid = FALSE;
+    sAltValid = FALSE;
+}
+
+/* Alle Puffer freigeben (nur beim Schliessen der Ansicht
+ * bzw. des Programms - nicht bei Groessenaenderung). */
+static void FreeBuffer(void)
+{
+    if (sBufGs) GrDestroyBitmap(sBufGs, BMD_KILL_DATA);
+    if (sAltGs) GrDestroyBitmap(sAltGs, BMD_KILL_DATA);
+    if (sFrmGs) GrDestroyBitmap(sFrmGs, BMD_KILL_DATA);
+    sBufGs = NullHandle;
+    sBufBlock = NullHandle;
+    sAltGs = NullHandle;
+    sAltBlock = NullHandle;
+    sFrmGs = NullHandle;
+    sFrmBlock = NullHandle;
+    sBufW = sBufH = sSceneW = sSceneH = 0;
+    sAltW = sAltH = sAltSceneW = sAltSceneH = 0;
+    sBufValid = sAltValid = sFrmValid = FALSE;
+    sFrmW = sFrmH = sFrmCapW = sFrmCapH = 0;
+    sPaintedW = sPaintedH = 0;
+}
+
+/* Einen Kapazitaets-Puffer auf mindestens W x H bringen.
+ * Ist er schon gross genug und im richtigen Farbmodus,
+ * bleibt er samt Inhalt bestehen - genau das fehlte in
+ * 0.2: Dort wurden bei jedem Umschalten beide Puffer
+ * zerstoert und neu angelegt, die Szene war weg und das
+ * schwarze Fenster stand, bis alles neu aufgebaut war.
+ * Nur Wachsen oder Farbwechsel legt neu an. */
+static Boolean GrowBuffer(VMBlockHandle *block, GStateHandle *gs,
+                          sword *capW, sword *capH, byte *capRgb)
+{
+    sword nw, nh;
+    if (*block && *gs && *capW >= W && *capH >= H &&
+        *capRgb == sRgb) return TRUE;
+    nw = *capW > W ? *capW : W;
+    nh = *capH > H ? *capH : H;
+    if (*gs) GrDestroyBitmap(*gs, BMD_KILL_DATA);
+    *gs = NullHandle;
+    *block = NullHandle;
+    *block = GrCreateBitmap(sRgb ? (BMF_8BIT | BMT_COMPLEX) : BMF_4BIT,
+                            nw, nh, ClipboardGetClipboardFile(), 0, gs);
+    if (!*block || !*gs) {
+        *capW = *capH = 0;
+        return FALSE;
+    }
+    *capW = nw; *capH = nh; *capRgb = sRgb;
+    return TRUE;
+}
+
+/* Szenen- und Bildpuffer fuer die aktuelle Ansicht bereit-
+ * stellen, ohne vorhandene Inhalte zu verwerfen. Schlaegt
+ * das fehl (Speichermangel), faellt das Zeichnen auf den
+ * direkten Weg zurueck. */
+/* Nur den Szenen-Puffer bereitstellen. Beim Vorrendern der
+ * Vollbild-Szene darf der Bildpuffer nicht wachsen, sonst
+ * waere das letzte fertige Bild (Platzhalter) weg. */
+static Boolean EnsureSceneBuffer(void)
+{
+    if (!GrowBuffer(&sBufBlock, &sBufGs, &sBufW, &sBufH, &sBufRgb)) {
+        sBufValid = FALSE;
+        return FALSE;
+    }
+    if (sSceneW > sBufW || sSceneH > sBufH) sBufValid = FALSE;
+    return TRUE;
+}
+
+static Boolean EnsureBuffer(void)
+{
+    if (!EnsureSceneBuffer()) return FALSE;
+    if (!GrowBuffer(&sFrmBlock, &sFrmGs, &sFrmCapW, &sFrmCapH,
+                    &sFrmCapRgb)) {
+        sFrmValid = FALSE;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Ausschnitt eines Puffers in den aktuellen Zeichenkontext
+ * geben (Clip-Blit). Ziel ist je nach curGs der Bildschirm
+ * oder der Bildpuffer. */
+static void BlitFrom(VMBlockHandle block,
+                     sword l, sword t, sword r, sword b)
+{
+    if (l < 0) l = 0;
+    if (t < 0) t = 0;
+    if (r > W) r = W;
+    if (b > H) b = H;
+    if (r <= l || b <= t) return;
+    GrSaveState(curGs);
+    GrSetClipRect(curGs, PCT_INTERSECTION, l, t, r, b);
+    GrDrawHugeBitmap(curGs, 0, 0, ClipboardGetClipboardFile(), block);
+    GrRestoreState(curGs);
+}
+
+/* Spritebild zu Zustand/Richtung/Bildnummer waehlen. */
+static optr SpriteFor(const GLix *l)
+{
+    word f = l->frame;
+    switch (l->state) {
+    case ST_FALLER:
+        return (l->dir > 0 ? spriteFallerR : spriteFallerL)[f % 3];
+    case ST_SPLAT:
+        return (l->dir > 0 ? spriteSplatR : spriteSplatL)[f % 5];
+    case ST_EXITER:
+        return (l->dir > 0 ? spriteExiterR : spriteExiterL)[f % 6];
+    case ST_BLOCKER:
+        return (l->dir > 0 ? spriteBlockerR : spriteBlockerL)[f % 7];
+    case ST_BUILDER:
+        return (l->dir > 0 ? spriteBuilderR : spriteBuilderL)[f % 8];
+    case ST_BASHER:
+        return (l->dir > 0 ? spriteBasherR : spriteBasherL)[f % 8];
+    case ST_MINER:
+        return (l->dir > 0 ? spriteMinerR : spriteMinerL)[f % 12];
+    case ST_DIGGER:
+        return (l->dir > 0 ? spriteDiggerR : spriteDiggerL)[f % 10];
+    default:
+        return (l->dir > 0 ? spriteWalkerR : spriteWalkerL)[f % 6];
+    }
+}
+
+/* Rechteck einer Figur in Fensterkoordinaten (mit Rand). */
+static void FigureRect(const GLix *l, DirtyRect *rc)
+{
+    rc->l = MapX((short) (l->x - 20));
+    rc->r = MapX((short) (l->x + 20));
+    rc->t = MapY((short) (l->y - (l->boom > 0 ? 48 : 34)));
+    rc->b = MapY((short) (l->y + 4));
+}
+
+/* Figuren zeichnen, deren Rechteck den Bereich schneidet.
+ * Das Sprite ist 34 x 34 gross, Fussmitte bei (16,27).
+ * Wichtig: Das geschieht im Bildpuffer, nie direkt auf
+ * dem Bildschirm (sonst flackert es wieder). */
+static void PaintFiguresIn(sword l, sword t, sword r, sword b)
+{
+    word i;
+    for (i = 0; i < GL_MAXLIX; i++) {
+        GLix *lx = &game.lix[i];
+        DirtyRect rc;
+        if (lx->state == ST_OFF) continue;
+        FigureRect(lx, &rc);
+        if (rc.r <= l || rc.l >= r || rc.b <= t || rc.t >= b)
+            continue;
+        GrSaveState(curGs);
+        GrApplyTranslation(curGs, MakeWWFixed(MapX(lx->x)),
+                           MakeWWFixed(MapY(lx->y)));
+        GrApplyScale(curGs, ScaleFixed(), ScaleFixed());
+        DrawChunk(SpriteFor(lx), -16, -27);
+        GrRestoreState(curGs);
+        if (lx->boom > 0) {
+            /* Explodierer-Countdown: Restsekunden als Ziffer
+             * ueber der Figur, im Bildpuffer wie alles andere. */
+            char digit[2];
+            digit[0] = (char) ('0' + (lx->boom + 14) / 15);
+            digit[1] = 0;
+            FontSet(FID_BISON, 14, TRUE);
+            GText(CL_BAD);
+            GrDrawText(curGs, MapX(lx->x) - 4,
+                       MapY((short) (lx->y - 46)), digit, 1);
+        }
+    }
+}
+
+/* Gewinn-/Verlust-Banner als Ueberlagerung in der Mitte. */
+static void PaintBanner(void)
+{
+    sword ox, oy, dw, dh;
+    const char *p;
+    if (!game.finished && !game.paused) return;
+    PlayGeom(&ox, &oy, &dw, &dh);
+    p = game.finished ? (game.won ? "Geschafft!" : "Nicht geschafft")
+                      : "Pause";
+    GArea(CL_PANEL);
+    GrFillRoundRect(curGs, ox + dw/2 - 110, oy + 18,
+                    ox + dw/2 + 110, oy + 58, 8);
+    GLine(game.finished ? (game.won ? CL_GOOD : CL_BAD) : CL_SEL);
+    GrDrawRoundRect(curGs, ox + dw/2 - 110, oy + 18,
+                    ox + dw/2 + 110, oy + 58, 8);
+    FontSet(FID_UNIVERSITY, 18, TRUE);
+    GText(CL_WHITE);
+    TextCentered(ox + dw/2, oy + 28, p, strlen(p));
+}
+
+static Boolean BeginDirect(void)
+{
+    curGs = @call GGame::MSG_VIS_VUP_CREATE_GSTATE();
+    if (!curGs) return FALSE;
+    GrApplyTranslation(curGs, MakeWWFixed(orgX), MakeWWFixed(orgY));
+    return TRUE;
+}
+static void EndDirect(void)
+{
+    GrDestroyState(curGs);
+    curGs = NullHandle;
+}
+
+/* Das Herz der Flackerfreiheit: Einen Bereich erst im
+ * Bildpuffer fertig zusammensetzen - Szenen-Ausschnitt aus
+ * dem Cache, darauf alle betroffenen Figuren und ggf. das
+ * Banner - und ihn dann mit einem einzigen Blit auf den
+ * Bildschirm geben. curGs ist beim Aufruf der Bildschirm.
+ * So gibt es auf dem Bildschirm keinen Moment, in dem eine
+ * Figur fehlt oder halb ersetzt ist. */
+static void ComposeRegionEx(sword l, sword t, sword r, sword b,
+                            Boolean figures, Boolean toScreen)
+{
+    GStateHandle screenGs = curGs;
+    if (l < 0) l = 0;
+    if (t < 0) t = 0;
+    if (r > W) r = W;
+    if (b > H) b = H;
+    if (r <= l || b <= t) return;
+    curGs = sFrmGs;
+    GrSaveState(curGs);
+    GrSetClipRect(curGs, PCT_INTERSECTION, l, t, r, b);
+    BlitFrom(sBufBlock, l, t, r, b);
+    if (figures) PaintFiguresIn(l, t, r, b);
+    PaintBanner();
+    GrRestoreState(curGs);
+    curGs = screenGs;
+    if (toScreen) BlitFrom(sFrmBlock, l, t, r, b);
+}
+
+static void ComposeRegion(sword l, sword t, sword r, sword b,
+                          Boolean figures)
+{
+    ComposeRegionEx(l, t, r, b, figures, TRUE);
+}
+
+/* Aktiven Szenen-Slot mit dem zweiten Slot tauschen. So
+ * bleibt die fertige Szene der bisherigen Ansichtsgroesse
+ * erhalten, wenn zur anderen Groesse gewechselt wird. */
+static void SwapSceneSlots(void)
+{
+    VMBlockHandle tb;
+    GStateHandle tg;
+    sword tw, th;
+    byte tl, tr, tv;
+    tb = sBufBlock; sBufBlock = sAltBlock; sAltBlock = tb;
+    tg = sBufGs; sBufGs = sAltGs; sAltGs = tg;
+    tw = sBufW; sBufW = sAltW; sAltW = tw;
+    th = sBufH; sBufH = sAltH; sAltH = th;
+    tw = sSceneW; sSceneW = sAltSceneW; sAltSceneW = tw;
+    th = sSceneH; sSceneH = sAltSceneH; sAltSceneH = th;
+    tl = sSceneLevel; sSceneLevel = sAltLevel; sAltLevel = tl;
+    tr = sBufRgb; sBufRgb = sAltRgb; sAltRgb = tr;
+    tv = sBufValid; sBufValid = sAltValid; sAltValid = tv;
+}
+
+/* Letztes fertiges Bild sofort als Platzhalter auf den
+ * Bildschirm geben, mittig in der neuen Ansichtsgroesse,
+ * Raender in Leistenfarbe. Das ist der entscheidende
+ * Unterschied zu 0.2: Dort stand waehrend des ganzen
+ * Szenen-Neuaufbaus die schwarze View-Flaeche. Jetzt sieht
+ * man durchgehend das Spiel; das endgueltige Bild ersetzt
+ * den Platzhalter danach mit einem einzigen Blit.
+ * Bewusst unskaliert: Ein skalierter HugeBitmap-Blit blieb
+ * im Basebox-Test unsichtbar (schwarz), der unskalierte
+ * ist derselbe Weg wie jeder Bildschritt. curGs ist der
+ * Bildschirm. */
+static void PaintPlaceholder(void)
+{
+    sword dx, dy;
+    if (!sFrmValid || !sFrmBlock || sFrmW <= 0 || sFrmH <= 0)
+        return;
+    if (sFrmW == W && sFrmH == H) {
+        BlitFrom(sFrmBlock, 0, 0, W, H);
+        return;
+    }
+    dx = (W - sFrmW) / 2;
+    dy = (H - sFrmH) / 2;
+    GArea(CL_PANEL);
+    GrFillRect(curGs, 0, 0, W, H);
+    GrSaveState(curGs);
+    GrSetClipRect(curGs, PCT_INTERSECTION, 0, 0, W, H);
+    GrDrawHugeBitmap(curGs, dx, dy, ClipboardGetClipboardFile(),
+                     sFrmBlock);
+    GrRestoreState(curGs);
+}
+
+/* Komplett zeichnen, ohne schwarzes Zwischenbild:
+ * 1. Passt die aktive Szene nicht zur Ansicht, aber der
+ *    zweite Slot enthaelt genau diese Groesse und dieses
+ *    Level, werden die Slots getauscht. Dann muessen nur
+ *    Leiste, Status und Gelaendeaenderungen aufgefrischt
+ *    werden - die teuren Landschaftsstreifen stehen schon.
+ * 2. Muss die Szene neu aufgebaut werden (erste Ansicht
+ *    dieser Groesse, Level- oder Farbwechsel), kommt
+ *    vorher sofort der Platzhalter auf den Bildschirm.
+ * 3. Das fertige Bild wird im Bildpuffer zusammengesetzt
+ *    und mit einem Blit ausgegeben.
+ * Nur bei Speichermangel wird direkt gezeichnet. */
+static void PaintBuffered(void)
+{
+    GStateHandle screenGs = curGs;
+    Boolean sceneFits = sBufValid && sSceneW == W && sSceneH == H &&
+                        sSceneLevel == sLevel && sBufRgb == sRgb;
+    if (!sceneFits && sAltValid && sAltSceneW == W &&
+        sAltSceneH == H && sAltLevel == sLevel && sAltRgb == sRgb) {
+        /* Fertige Szene der anderen Ansicht wiederverwenden:
+         * Slots tauschen und nur die veraenderlichen Teile
+         * (Leiste, Status, Tunnel/Treppen) auffrischen.
+         * Vorher Platzhalter, damit auch diese kurze
+         * Auffrischung kein Schwarz zeigt. */
+        PaintPlaceholder();
+        SwapSceneSlots();
+        if (EnsureBuffer()) {
+            curGs = sBufGs;
+            PaintSkillBar();
+            PaintStatus();
+            if (sStarted) PaintTerrainChange(TRUE);
+            curGs = screenGs;
+            ComposeRegion(0, 0, W, H, TRUE);
+            sFrmW = W; sFrmH = H; sFrmValid = TRUE;
+            sPaintedW = W; sPaintedH = H;
+            return;
+        }
+        curGs = screenGs;
+    }
+    if (!sceneFits) {
+        /* Platzhalter zuerst, solange der alte Bildpuffer
+         * noch existiert (EnsureBuffer darf ihn danach
+         * wachsen lassen oder im Farbmodus ersetzen). */
+        PaintPlaceholder();
+        /* Bisherige Szene im zweiten Slot aufheben, statt
+         * sie zu ueberschreiben: Zurueckschalten findet sie
+         * dann fertig vor. Nur wenn sie gueltig ist und
+         * eine andere Groesse hat als die neue Ansicht. */
+        if (sBufValid && (sSceneW != W || sSceneH != H)) {
+            SwapSceneSlots();
+        }
+    }
+    if (!EnsureBuffer()) {
+        PaintStaticScene();
+        PaintFiguresIn(0, 0, W, H);
+        PaintBanner();
+        sPaintedW = W; sPaintedH = H;
+        return;
+    }
+    if (!sBufValid || sSceneW != W || sSceneH != H ||
+        sSceneLevel != sLevel || sBufRgb != sRgb) {
+        curGs = sBufGs;
+        PaintStaticScene();
+        curGs = screenGs;
+    }
+    ComposeRegion(0, 0, W, H, TRUE);
+    sFrmW = W; sFrmH = H; sFrmValid = TRUE;
+    sPaintedW = W; sPaintedH = H;
+}
+
+static void RedrawFull(void)
+{
+    if (BeginDirect()) { PaintBuffered(); EndDirect(); }
+}
+
+/* Nur Leiste und Statuszeile neu machen (Vorrat, Auswahl, Pause). */
+static void RefreshPanel(void)
+{
+    if (!BeginDirect()) return;
+    /* Geometrie zuerst pruefen: PaintBuffered zeigt den
+     * Platzhalter, bevor Puffer wachsen duerfen. */
+    if (!sBufValid || sSceneW != W || sSceneH != H ||
+        sSceneLevel != sLevel || !EnsureBuffer()) {
+        PaintBuffered(); EndDirect(); return;
+    }
+    sScreenGs = curGs;
+    curGs = sBufGs;
+    PaintSkillBar();
+    PaintStatus();
+    curGs = sScreenGs;
+    /* Leiste/Status ueber den Bildpuffer am Stueck ausgeben;
+     * das Banner liegt im Spielfeld und bleibt unberuehrt. */
+    ComposeRegion(0, SkillBarY(), W, H, FALSE);
+    EndDirect();
+}
+
+#pragma code_seg("GameCode")
+
+/***********************************************************************
+ *              Levelstart und Ablauf
+ ***********************************************************************/
+
+static void ArmTimer(void);
+
+static void StartLevel(byte level)
+{
+    if (level >= GL_NLEVEL) level = 0;
+    sLevel = level;
+    GlInit(&game, level,
+           (byte *) LMemDeref(levelMasks[level][0]),
+           (byte *) LMemDeref(levelMasks[level][1]));
+    memcpy(prevSolid, game.solid, GL_MASKBYTES);
+    /* Passende Faehigkeit des Tutorials vorauswaehlen. */
+    sSkill = (byte) (level == 1 ? SK_BASHER :
+                     level == 2 ? SK_DIGGER :
+                     level == 3 ? SK_MINER : SK_BUILDER);
+    sStarted = TRUE;
+    InvalidateCache();
+    @call GPauseBtn::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(
+        STR(@StrPause), VUM_DELAYED_VIA_UI_QUEUE);
+    /* Vor dem Oeffnen der Ansicht noch nicht zeichnen: Der
+     * Cache waere gueltig, das Fenster aber noch schwarz.
+     * Die erste MSG_VIS_DRAW zeichnet dann neu. */
+    if (sWindowOpen) RedrawFull();
+    sNextDue = TimerGetCount() + 4;
+    ArmTimer();
+}
+
+static void ArmTimer(void)
+{
+    dword now, delay;
+    if (sTimerPending) return;
+    now = TimerGetCount();
+    delay = (sNextDue > now) ? (sNextDue - now) : 1;
+    if (delay > 4) delay = 4;
+    sTimerPending = TRUE;
+    sTimer = TimerStart(TIMER_EVENT_ONE_SHOT, @GGame, (word) delay,
+                        MSG_GL_TICK, 0, &sTimerId);
+}
+
+static void SetPaused(Boolean paused)
+{
+    game.paused = paused;
+    @call GPauseBtn::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(
+        STR(paused ? @StrWeiter : @StrPause),
+        VUM_DELAYED_VIA_UI_QUEUE);
+    RefreshPanel();
+    RedrawFull();
+}
+
+/***********************************************************************
+ *              Prozess: Start und Ende
+ ***********************************************************************/
+
+@method GProcessClass, MSG_GEN_PROCESS_OPEN_APPLICATION
+{
+    DisplayScheme ds;
+    byte dc;
+    MemLock(OptrToHandle(@StrPause));
+    MemLock(OptrToHandle(@level0SolidRle));
+    /* Maskenpuffer anlegen und fuer die Laufzeit festhalten.
+     * Drei getrennte Bloecke, weil ein Block ueber 64 KB in
+     * GEOS nicht geht (MemAlloc nimmt eine Wortgroesse). */
+    maskBlocks[0] = MemAlloc(GL_MASKBYTES, HF_DYNAMIC, HAF_STANDARD_NO_ERR);
+    maskBlocks[1] = MemAlloc(GL_MASKBYTES, HF_DYNAMIC, HAF_STANDARD_NO_ERR);
+    maskBlocks[2] = MemAlloc(GL_MASKBYTES, HF_DYNAMIC, HAF_STANDARD_NO_ERR);
+    game.solid = (byte *) MemLock(maskBlocks[0]);
+    game.steel = (byte *) MemLock(maskBlocks[1]);
+    prevSolid = (byte *) MemLock(maskBlocks[2]);
+    @callsuper();
+    /* Bei 16-Farben-Anzeige gleich den 16-Farben-Modus waehlen. */
+    @call GApp::MSG_GEN_APPLICATION_GET_DISPLAY_SCHEME(&ds);
+    dc = (ds.DS_displayType & DT_DISP_CLASS) >> DT_DISP_CLASS_OFFSET;
+    if (dc != DC_COLOR_8 && dc != DC_GRAY_8 && dc != DC_CF_RGB) {
+        sRgb = 0;
+        @call GColorList::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(0, FALSE);
+    }
+    StartLevel(0);
+}
+
+@method GProcessClass, MSG_GEN_PROCESS_CLOSE_APPLICATION
+{
+    if (sTimerPending) {
+        TimerStop(sTimer, sTimerId);
+        sTimerPending = FALSE;
+    }
+    FreeBuffer();
+    {
+        word i;
+        for (i = 0; i < 3; i++) {
+            if (maskBlocks[i]) {
+                MemUnlock(maskBlocks[i]);
+                MemFree(maskBlocks[i]);
+                maskBlocks[i] = NullHandle;
+            }
+        }
+    }
+    MemUnlock(OptrToHandle(@level0SolidRle));
+    MemUnlock(OptrToHandle(@StrPause));
+    return @callsuper();
+}
+
+/***********************************************************************
+ *              Inhalt: Tastatur und Fenstergroesse
+ ***********************************************************************/
+
+@method GContentClass, MSG_META_KBD_CHAR
+{
+    if (!(flags & CF_STATE_KEY) &&
+        !((flags >> 8) & (SS_LALT | SS_RALT | SS_LCTRL | SS_RCTRL))) {
+        @call GGame::MSG_GL_KEY(character, flags, state);
+        return;
+    }
+    @callsuper();
+}
+
+static void NewSize(word w, word h)
+{
+    /* Nur bei echter Groessenaenderung als ungueltig
+     * markieren. Die Puffer selbst bleiben bestehen
+     * (Kapazitaets-Puffer und zweiter Szenen-Slot, siehe
+     * PaintBuffered) - in 0.2 wurde hier der Cache
+     * verworfen und danach alles schwarz neu aufgebaut. */
+    if (w > 200 && h > 200 &&
+        ((sword) w != W || (sword) h != H)) {
+        W = (sword) w; H = (sword) h;
+        /* Cache NICHT verwerfen: Ob eine Szene zur neuen
+         * Groesse passt, entscheidet PaintBuffered am
+         * Vergleich von sSceneW/H bzw. sAltSceneW/H. */
+    }
+    /* Sofort neu zeichnen, nicht erst ueber die UI-Queue:
+     * Bis dahin stand in 0.2 das schwarze Fenster.
+     * MSG_VIS_DRAW zeigt dann Platzhalter bzw. fertige
+     * Szene am Stueck. Ohne diese Invalidierung bleibt
+     * die neue Flaeche unvollstaendig (Basebox-Test). */
+    @call GGame::MSG_VIS_MARK_INVALID(VOF_GEOMETRY_INVALID | VOF_IMAGE_INVALID,
+                                     VUM_NOW);
+}
+
+@method GContentClass, MSG_META_CONTENT_VIEW_WIN_OPENED
+{
+    @callsuper();
+    sWindowOpen = TRUE;
+    NewSize(viewWidth, viewHeight);
+    @send self::MSG_GL_REDRAW();
+}
+
+@method GContentClass, MSG_META_CONTENT_VIEW_SIZE_CHANGED
+{
+    @callsuper();
+    NewSize(viewWidth, viewHeight);
+    if (@call GPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED()) {
+        sFullW = W; sFullH = H;
+    } else {
+        sWinW = W; sWinH = H;
+    }
+    /* Kein erzwungenes Zweit-Neuzeichnen im Timer mehr
+     * (0.2): MSG_VIS_DRAW malt die neue Ansicht sofort;
+     * der Timer wartet, bis die gemalte Groesse passt. */
+    @send self::MSG_GL_REDRAW();
+}
+
+@method GContentClass, MSG_GL_REDRAW
+{
+    GStateHandle gs = @call GGame::MSG_VIS_VUP_CREATE_GSTATE();
+    if (!gs) return;
+    GrInvalRect(gs, 0, 0, W + orgX, H + orgY);
+    GrDestroyState(gs);
+}
+
+/***********************************************************************
+ *              Spielflaeche
+ ***********************************************************************/
+
+@method GGameClass, MSG_VIS_RECALC_SIZE
+{
+    return MAKE_SIZE_DWORD(W, H);
+}
+
+@method GGameClass, MSG_VIS_DRAW
+{
+    orgX = pself->VI_bounds.R_left;
+    orgY = pself->VI_bounds.R_top;
+    sWindowOpen = TRUE;
+    if (pself->VI_bounds.R_right - orgX > 200)
+        W = pself->VI_bounds.R_right - orgX;
+    if (pself->VI_bounds.R_bottom - orgY > 200)
+        H = pself->VI_bounds.R_bottom - orgY;
+    curGs = gstate;
+    GrSaveState(gstate);
+    GrApplyTranslation(gstate, MakeWWFixed(orgX), MakeWWFixed(orgY));
+    if (sStarted) PaintBuffered();
+    GrRestoreState(gstate);
+    curGs = NullHandle;
+}
+
+@method GGameClass, MSG_VIS_CLOSE
+{
+    @callsuper();
+    FreeBuffer();
+}
+
+/* Herz des Spiels: alle 4 Timer-Ticks ein Physikschritt.
+ * Vor dem Schritt die Figurenrechtecke merken. Danach wird
+ * die Vereinigung aus alter und neuer Figurenflaeche (plus
+ * Gelaendeaenderung) im Bildpuffer neu zusammengesetzt und
+ * mit einem einzigen Blit ausgegeben - kein Loeschen und
+ * kein einzelnes Sprite auf dem Bildschirm, also kein
+ * Flackern. Leiste und Statuszeile werden nur bei echter
+ * Aenderung neu gezeichnet. */
+@method GGameClass, MSG_GL_TICK
+{
+    DirtyRect rects[GL_MAXLIX * 2 + 1];
+    word i, nRect = 0;
+    static byte frameTick;
+    sTimerPending = FALSE;
+    sNextDue += 4;
+    if (sNextDue < TimerGetCount()) sNextDue = TimerGetCount() + 4;
+    if (!sStarted || !sWindowOpen) {
+        ArmTimer();
+        return;
+    }
+    if (sPaintedW != W || sPaintedH != H) {
+        if (sPaintedW == 0) {
+            /* Noch nie gemalt (Start): Bild sicher zeigen,
+             * auch wenn MSG_VIS_DRAW noch vor dem
+             * Fensteraufbau kam. */
+            RedrawFull();
+        } else {
+            /* Groessenaenderung laeuft: NICHT hier neu
+             * aufbauen. Der VUP-Zeichenkontext des Timers
+             * zeigt noch auf die alte Fensterflaeche, der
+             * Neuaufbau bliebe unsichtbar und das neue
+             * Fenster solange schwarz. MSG_VIS_DRAW malt
+             * die neue Ansicht mit Platzhalter/fertiger
+             * Szene; bis dahin pausiert das Spiel kurz. */
+            ArmTimer();
+            return;
+        }
+    }
+    if (game.paused || game.finished) {
+        ArmTimer();
+        return;
+    }
+    for (i = 0; i < GL_MAXLIX; i++) {
+        if (game.lix[i].state != ST_OFF) {
+            FigureRect(&game.lix[i], &rects[nRect++]);
+        }
+    }
+    /* Physikschritte nachholen, wenn das Malen laenger
+     * gedauert hat: So bleibt das Spieltempo echt, auch
+     * wenn nur wenige Bilder je Sekunde gemalt werden. */
+    {
+        static dword lastCount;
+        dword now = TimerGetCount();
+        word steps, k;
+        /* Stand vor dem Schritt merken, um die Statuszeile
+         * nur bei echter Aenderung neu zu zeichnen. */
+        sPrevSaved = game.saved;
+        sPrevActive = GlActive(&game);
+        if (!lastCount) lastCount = now - 4;
+        steps = (word) ((now - lastCount) / 4);
+        if (steps < 1) steps = 1;
+        if (steps > 5) steps = 5;
+        lastCount += (dword) steps * 4;
+        if (lastCount < now - 20) lastCount = now;
+        for (k = 0; k < steps; k++) {
+            GlStep(&game);
+            frameTick++;
+        }
+    }
+    for (i = 0; i < GL_MAXLIX; i++) {
+        if (game.lix[i].state != ST_OFF) {
+            if (!(frameTick & 1)) game.lix[i].frame++;
+            FigureRect(&game.lix[i], &rects[nRect++]);
+        }
+    }
+    if (!BeginDirect()) { ArmTimer(); return; }
+    if (!EnsureBuffer() || !sBufValid ||
+        sSceneW != W || sSceneH != H || sSceneLevel != sLevel) {
+        PaintBuffered();
+        EndDirect();
+        ArmTimer();
+        return;
+    }
+    if (game.dirty) {
+        DirtyRect dr;
+        dr.l = MapX(game.dirtyL); dr.r = MapX(game.dirtyR);
+        dr.t = MapY(game.dirtyT); dr.b = MapY(game.dirtyB);
+        sScreenGs = curGs;
+        curGs = sBufGs;
+        PaintTerrainChange(FALSE);
+        curGs = sScreenGs;
+        rects[nRect++] = dr;
+    }
+    if (game.finished) {
+        /* Bannerflaeche mit in den geaenderten Bereich
+         * nehmen, damit das Banner im selben Blit erscheint. */
+        sword ox, oy, dw, dh;
+        DirtyRect br;
+        PlayGeom(&ox, &oy, &dw, &dh);
+        br.l = ox + dw/2 - 112; br.r = ox + dw/2 + 112;
+        br.t = oy + 16;         br.b = oy + 60;
+        rects[nRect++] = br;
+    }
+    if (nRect) {
+        DirtyRect u = rects[0];
+        for (i = 1; i < nRect; i++) {
+            if (rects[i].l < u.l) u.l = rects[i].l;
+            if (rects[i].t < u.t) u.t = rects[i].t;
+            if (rects[i].r > u.r) u.r = rects[i].r;
+            if (rects[i].b > u.b) u.b = rects[i].b;
+        }
+        /* Ein einziger Bildschirm-Blit fuer den ganzen
+         * Schritt: Landschaft, Figuren und Banner sind im
+         * Bildpuffer schon fertig zusammengesetzt. */
+        ComposeRegion(u.l, u.t, u.r, u.b, TRUE);
+    }
+    if (game.saved != sPrevSaved ||
+        GlActive(&game) != sPrevActive || game.finished) {
+        /* Statuszeile nur bei echter Aenderung, ebenfalls
+         * ueber den Bildpuffer am Stueck. */
+        sScreenGs = curGs;
+        curGs = sBufGs;
+        PaintStatus();
+        curGs = sScreenGs;
+        ComposeRegion(0, StatusY(), W, H, FALSE);
+    }
+    EndDirect();
+    /* Kein periodisches Voll-Neuzeichnen mehr: In 0.1 liess
+     * es alle zwei Sekunden saemtliche Figuren blinken.
+     * Groessenwechsel und Aufdecken heilt MSG_VIS_DRAW. */
+    ArmTimer();
+}
+
+@method GGameClass, MSG_GL_PAUSE
+{
+    if (!game.finished) SetPaused(!game.paused);
+    @send GView::MSG_META_GRAB_FOCUS_EXCL();
+}
+
+@method GGameClass, MSG_GL_RESTART
+{
+    StartLevel(sLevel);
+    @send GView::MSG_META_GRAB_FOCUS_EXCL();
+}
+
+@method GGameClass, MSG_GL_SET_LEVEL
+{
+    StartLevel((byte) selection);
+    @send GView::MSG_META_GRAB_FOCUS_EXCL();
+}
+
+@method GGameClass, MSG_GL_SET_COLORS
+{
+    sRgb = (selection != 0);
+    InvalidateCache();
+    RedrawFull();
+    @send GView::MSG_META_GRAB_FOCUS_EXCL();
+}
+
+/* Szene fuer die Vollbild-Groesse schon vor dem Maximieren
+ * in den zweiten Slot malen, solange das alte Fenster noch
+ * unveraendert auf dem Bildschirm steht. In 0.2 begann der
+ * teure Neuaufbau erst, nachdem die Oberflaeche das neue
+ * Fenster schon schwarz gemalt hatte - genau das sah
+ * Johannes. Die Zielgroesse wird aus der Feldgroesse
+ * (Bildschirm) minus dem aktuellen Fensterrahmen (Titel,
+ * Menues, Knopfleiste) vorhergesagt; trifft sie nicht exakt
+ * zu, greift beim Zeichnen der Platzhalter und der normale
+ * Neuaufbau als Rueckfall. */
+static void PreRenderFullscreen(void)
+{
+    GenReturnParams grp;
+    Rectangle field, primary;
+    sword targetW, targetH, saveW, saveH;
+    if (sAltValid && sAltLevel == sLevel && sAltRgb == sRgb &&
+        (sAltSceneW != W || sAltSceneH != H)) {
+        return; /* andere Groesse liegt schon fertig bereit */
+    }
+    @call GApp::MSG_GEN_GUP_QUERY(&grp, GUQT_FIELD);
+    if (!grp.GRP_bp) return;
+    WinGetWinScreenBounds(grp.GRP_bp, &field);
+    @call GPrimary::MSG_VIS_GET_BOUNDS(&primary);
+    targetW = (field.R_right - field.R_left) -
+              ((primary.R_right - primary.R_left) - W);
+    targetH = (field.R_bottom - field.R_top) -
+              ((primary.R_bottom - primary.R_top) - H);
+    if (sFullW > 0 && sFullH > 0) {
+        targetW = sFullW; targetH = sFullH;
+    }
+    if (targetW <= W || targetH <= H) return;
+    if (sAltValid && sAltSceneW == targetW &&
+        sAltSceneH == targetH && sAltLevel == sLevel &&
+        sAltRgb == sRgb) return;
+    /* Aktive Szene in den zweiten Slot retten, Zielszene
+     * in den frei gewordenen Slot malen, dann zurueck-
+     * tauschen: Danach liegt die Vollbild-Szene fertig im
+     * zweiten Slot und die Fenster-Szene ist wieder aktiv. */
+    saveW = W; saveH = H;
+    SwapSceneSlots();
+    W = targetW; H = targetH;
+    if (EnsureSceneBuffer()) {
+        curGs = sBufGs;
+        PaintStaticScene();
+        curGs = NullHandle;
+    }
+    SwapSceneSlots();
+    W = saveW; H = saveH;
+}
+
+/* Fensterbild schon vor dem Zurueckschalten fertig in den
+ * Bildpuffer komponieren, solange das Vollbild noch steht.
+ * MSG_VIS_DRAW gibt es dann als Platzhalter sofort aus,
+ * statt erst Leiste/Status/Gelaende aufzufrischen und zu
+ * komponieren, waehrend das Fenster schon schwarz ist. */
+static void PreComposeWindowed(void)
+{
+    sword saveW, saveH;
+    if (sWinW <= 0 || sWinH <= 0) return;
+    if (!sAltValid || sAltSceneW != sWinW ||
+        sAltSceneH != sWinH || sAltLevel != sLevel ||
+        sAltRgb != sRgb) return;
+    saveW = W; saveH = H;
+    SwapSceneSlots();
+    W = sWinW; H = sWinH;
+    if (EnsureBuffer()) {
+        curGs = sBufGs;
+        PaintSkillBar();
+        PaintStatus();
+        if (sStarted) PaintTerrainChange(TRUE);
+        curGs = sFrmGs;
+        ComposeRegionEx(0, 0, W, H, TRUE, FALSE);
+        sFrmW = W; sFrmH = H; sFrmValid = TRUE;
+        curGs = NullHandle;
+    }
+    SwapSceneSlots();
+    W = saveW; H = saveH;
+}
+
+@method GGameClass, MSG_GL_FULLSCREEN
+{
+    if (@call GPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED()) {
+        PreComposeWindowed();
+        @call GPrimary::MSG_GEN_DISPLAY_SET_NOT_MAXIMIZED();
+    } else {
+        PreRenderFullscreen();
+        @call GPrimary::MSG_GEN_DISPLAY_SET_MAXIMIZED();
+    }
+}
+
+/* Maus: In der Leiste Faehigkeit waehlen, im Level der
+ * naechsten passenden Figur zuweisen. */
+@method GGameClass, MSG_META_START_SELECT
+{
+    sword x = (sword) xPosition - pself->VI_bounds.R_left;
+    sword y = (sword) yPosition - pself->VI_bounds.R_top;
+    word i;
+    short lx, ly;
+    orgX = pself->VI_bounds.R_left;
+    orgY = pself->VI_bounds.R_top;
+    sWindowOpen = TRUE;
+    retVal->flags = MRF_PROCESSED;
+    @send GView::MSG_META_GRAB_FOCUS_EXCL();
+    if (y >= SkillBarY() && y < StatusY()) {
+        for (i = 0; i < GL_NSKILL; i++) {
+            sword l, t, r, b;
+            SkillCellRect(i, &l, &t, &r, &b);
+            if (x >= l && x < r && y >= t && y < b) {
+                sSkill = (byte) i;
+                RefreshPanel();
+                return;
+            }
+        }
+        return;
+    }
+    if (Unmap(x, y, &lx, &ly) && !game.finished) {
+        if (GlAssign(&game, sSkill, lx, ly) >= 0) {
+            RefreshPanel();
+            RedrawFull();
+        }
+    }
+}
+
+/* Tastatur: 1-6 Faehigkeit, Leertaste Pause, R Neustart,
+ * L Level wechseln, ESC Pause, F1 Hilfe (wie das Frage-
+ * zeichen oben), F11 Vollbild.
+ * Nur erste Tastendruecke wirken (Entprellung). */
+@method GGameClass, MSG_GL_KEY
+{
+    byte lo = (byte) character;
+    Boolean ctrl = ((character >> 8) == CS_CONTROL);
+    Boolean first = (flags & CF_FIRST_PRESS) != 0;
+    if (flags & CF_RELEASE) return;
+    if (ctrl) {
+        if (!first) return;
+        switch (lo) {
+        case VC_ESCAPE:
+            if (!game.finished) SetPaused(!game.paused);
+            return;
+        case VC_F1:
+            HelpSendHelpNotification(HT_NORMAL_HELP, "TOC", HELP_FILE);
+            return;
+        case VC_F11:
+            @call self::MSG_GL_FULLSCREEN();
+            return;
+        }
+        @send GContent::MSG_META_FUP_KBD_CHAR(character, flags, state);
+        return;
+    }
+    if (!first) return;
+    if (lo >= 'A' && lo <= 'Z') lo += 'a' - 'A';
+    if (lo >= '1' && lo <= '6') {
+        sSkill = (byte) (lo - '1');
+        RefreshPanel();
+    } else if (lo == ' ') {
+        if (!game.finished) SetPaused(!game.paused);
+    } else if (lo == 'r') {
+        StartLevel(sLevel);
+    } else if (lo == 'l') {
+        byte next = (byte) ((sLevel + 1) % GL_NLEVEL);
+        @call GLevelList::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(next, FALSE);
+        StartLevel(next);
+    } else {
+        @send GContent::MSG_META_FUP_KBD_CHAR(character, flags, state);
+    }
+}
