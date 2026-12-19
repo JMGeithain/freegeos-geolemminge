@@ -1,0 +1,18 @@
+GeoLemminge 0.4 (Prototyp) fuer FreeGEOS
+2026 (c) by Moellerjaner, Johannes Moeller, Syhra
+
+Nach Lix von Simon Naarmann.
+Quelle der Daten: https://github.com/JMGeithain/LixD
+(Johannes' Fork des Lix-Projekts, Head
+f1e805048fe439a4a0e9cc650c613713ababac8b)
+
+Laut Lix-Dokumentation (doc/copying.txt) sind Code, Sprites,
+Menue-Icons, Tileset-Grafiken, Level und Soundeffekte von Lix
+CC0 / Public Domain. GeoLemminge nutzt nur diese CC0-Daten
+(Grafiken, Sprites, Tilesets, Tutorial-Level Builders, Bashers, Diggers, Miners).
+Die DejaVu-Schrift und nicht-CC0-Musik werden nicht verwendet.
+Es wurde kein Upstream-D-Code ausgefuehrt; die GEOS-Umsetzung
+wurde neu geschrieben.
+
+Die Teststrecke ist ein Testlevel aus denselben
+Lix-Tiles und kein Originallevel.

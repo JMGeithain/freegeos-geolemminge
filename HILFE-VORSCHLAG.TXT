@@ -1,0 +1,12 @@
+GeoLemminge Hilfe (Vorschlag, noch keine echte Hilfedatei)
+
+Ziel: Bringe genuegend Figuren vom Eingang zum Ausgang.
+Waehle unten eine Faehigkeit (Blocker, Treppenbauer, Basher,
+Graeber, Miner, Sprengen) oder druecke 1 bis 6, und klicke
+dann auf eine Figur. Sprengen gibt der Figur einen
+Countdown von fuenf Sekunden, dann explodiert sie und
+reisst einen Krater in zerstoerbares Gelaende.
+Zuweisung geht auch in Pause (Leertaste).
+R startet das Level neu, L wechselt das Level, die
+Levelauswahl steht im Spiel-Menue, F11 schaltet Vollbild,
+ESC pausiert. Stahl kann nicht zerstoert werden.
