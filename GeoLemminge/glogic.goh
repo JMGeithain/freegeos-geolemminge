@@ -11,6 +11,14 @@
  * schritt, also 15 Schritten je Sekunde.
  */
 
+/* Lesehilfe: Der ganze Spielzustand steht in GeoGame
+ * (unten): beide Gelaendemasken, alle Figuren, die
+ * Zaehler. Die Oberflaeche ruft nur GlInit (Level-
+ * start), GlStep (15-mal je Sekunde), GlAssign
+ * (Faehigkeit anklicken) und GlActive auf; alles
+ * andere ist Hilfsarbeit dafuer. Gezeichnet wird hier
+ * nichts - geaenderte Ausschnitte meldet die Logik
+ * ueber die dirty/change-Rechtecke zurueck. */
 #ifndef GEOLIX_LOGIC
 #define GEOLIX_LOGIC
 
@@ -45,6 +53,10 @@
 #define ST_EXITER  8
 #define ST_SPLAT   9
 
+/* Eine Figur. timer ist der Arbeitstakt der jeweiligen
+ * Faehigkeit (siehe GlStepLix). bricks hat zwei
+ * Bedeutungen: beim Bauen die restlichen Stufen, beim
+ * Basher zaehlt es die Schlaege in Luft mit. */
 typedef struct {
     short x, y;          /* Fussmitte im Level */
     signed char dir;     /* +1 rechts, -1 links */
@@ -57,6 +69,12 @@ typedef struct {
     short boom;          /* Explodierer-Countdown in Schritten, 0 = keiner */
 } GLix;
 
+/* Der Spielzustand eines Levels. Die Maskenpuffer
+ * gehoeren dem Aufrufer (siehe GlInit); steel ist eine
+ * Teilmenge von solid (Stahl ist immer auch fest, nur
+ * unzerstoerbar). initial/required sind die Level-
+ * vorgaben, spawned/saved/dead die laufenden Zaehler,
+ * supplies der uebrige Vorrat je Faehigkeit. */
 typedef struct {
     unsigned char *solid; /* Bitmaske: festes Gelaende */
     unsigned char *steel; /* Bitmaske: davon Stahl (unzerstoerbar) */
@@ -141,6 +159,9 @@ GlSolid(const GeoGame *g, short x, short y)
     return (g->solid[i >> 3] >> (i & 7)) & 1;
 }
 
+/* Wie GlSolid, aber fuer die Stahlmaske. Ausserhalb
+ * des Levels gibt es keinen Stahl (Rueckgabe 0) - auch
+ * links/rechts, wo GlSolid eine Wand meldet. */
 static int
 GlSteel(const GeoGame *g, short x, short y)
 {
@@ -150,6 +171,10 @@ GlSteel(const GeoGame *g, short x, short y)
     return (g->steel[i >> 3] >> (i & 7)) & 1;
 }
 
+/* Ein Bit in einer Maske setzen oder loeschen. Bit i
+ * liegt in Byte i/8 an Stelle i%8; i ist ein long,
+ * weil 640*400 nicht in einen 16-Bit-int passt. Keine
+ * Bereichspruefung: Aufrufer begrenzt x/y vorher. */
 static void
 GlSetBit(unsigned char *mask, short x, short y, int on)
 {
@@ -211,6 +236,11 @@ GlDecodeMask(unsigned char *mask, const unsigned char *rle, short rows)
 
 /* Neues Spiel aufsetzen. Die Maskenpuffer gehoeren dem Aufrufer
  * (in GEOS ein Speicherblock, im Host-Test statische Felder). */
+/* Ablauf: Masken loeschen, Hoehe und Ein-/
+ * Ausgaenge aus der Leveltabelle kopieren, Masken
+ * entpacken, Figurenplaetze freigeben, Zaehler null.
+ * Ungueltige Levelnummer wird still auf 0 begrenzt.
+ * spawnTimer 15: erste Figur nach einer Sekunde. */
 static void
 GlInit(GeoGame *g, short level,
        const unsigned char *solidRle, const unsigned char *steelRle)
@@ -248,12 +278,19 @@ GlInit(GeoGame *g, short level,
     g->changeL = g->changeT = g->changeR = g->changeB = 0;
 }
 
+/* Steht die Figur auf festem Boden? Geprueft wird der
+ * Punkt unter der Fussmitte (y+1). Diese Frage
+ * entscheidet bei Laeufer, Blocker, Bauen und Basher,
+ * ob es weitergeht oder die Figur faellt. */
 static int
 GlStanding(const GeoGame *g, const GLix *l)
 {
     return GlSolid(g, l->x, (short) (l->y + 1));
 }
 
+/* Zahl der belegten Figurenplaetze. Die End-
+ * Animationen zaehlen mit: Das Spiel ist erst vorbei,
+ * wenn auch die letzte Animation durch ist. */
 static short
 GlActive(const GeoGame *g)
 {
@@ -266,6 +303,11 @@ GlActive(const GeoGame *g)
 
 /* Rechteck Gelaende entfernen. Stahl bleibt immer stehen.
  * Rueckgabe: Zahl entfernter Punkte; *steelHit meldet Stahl. */
+/* l/r werden bei Bedarf getauscht, weil eine nach
+ * links arbeitende Figur (dir = -1) ihr Rechteck
+ * rueckwaerts angibt. *steelHit wird auch gesetzt,
+ * wenn nichts entfernt wurde - so erkennen Basher/
+ * Miner Stahl im Weg. dirty nur bei Aenderung. */
 static short
 GlRemoveRect(GeoGame *g, short l, short t, short r, short b, int *steelHit)
 {
@@ -287,6 +329,8 @@ GlRemoveRect(GeoGame *g, short l, short t, short r, short b, int *steelHit)
 
 /* Rechteck Gelaende hinzufuegen (Treppenstufe). Stahl und
  * vorhandenes Gelaende bleiben unveraendert. */
+/* Gebaute Stufen bekommen kein Stahl-Bit, bleiben
+ * also spaeter wieder wegzugraben. */
 static short
 GlAddRect(GeoGame *g, short l, short t, short r, short b)
 {
@@ -305,6 +349,11 @@ GlAddRect(GeoGame *g, short l, short t, short r, short b)
 }
 
 /* Ausgang erreicht? Nur laufende Figuren gehen hinein. */
+/* Toleranzkasten um den Ausgang: hoechstens 10
+ * Punkte seitlich von goalX, 14 ueber/unter
+ * goalBottom (von den Fuessen, y+1, gemessen). Woher
+ * 10 und 14 stammen, ist nicht vermerkt; vermutlich
+ * an die Ausgangsgrafik angepasste Erfahrungswerte. */
 static int
 GlAtGoal(const GeoGame *g, const GLix *l)
 {
@@ -321,6 +370,9 @@ GlAtGoal(const GeoGame *g, const GLix *l)
 
 /* Kreis Gelaende entfernen (Explodierer-Krater). Stahl
  * bleibt immer heil. Rueckgabe: Zahl entfernter Punkte. */
+/* Ganzzahliger Kreis (dx*dx + dy*dy <= r*r), ohne
+ * Wurzel und Gleitkomma - wichtig fuer die Ziel-
+ * hardware. long verhindert den Ueberlauf. */
 static short
 GlRemoveCircle(GeoGame *g, short cx, short cy, short radius)
 {
@@ -344,6 +396,9 @@ GlRemoveCircle(GeoGame *g, short cx, short cy, short radius)
     return n;
 }
 
+/* Zurueck zum Laeufer: Arbeitstakt und Fallhoehe
+ * vergessen, Richtung bleibt. Nach Landung und am
+ * Ende fast jeder Faehigkeit benutzt. */
 static void
 GlBecomeWalker(GLix *l)
 {
@@ -351,6 +406,14 @@ GlBecomeWalker(GLix *l)
 }
 
 /* Eine Figur einen Schritt bewegen. */
+/* Reihenfolge je Schritt: erst der Explodierer-
+ * Countdown (laeuft in fast jedem Zustand mit), dann
+ * der Zustand. Blocker, Bauender und Basher pruefen
+ * zuerst den Boden und fallen, wenn er weg ist;
+ * Graber und Miner graben sich ihren Boden selbst weg.
+ * Der Laeufer faellt aus dem switch in den Code
+ * darunter. Takte: Bauen/Miner alle 4, Basher/Graber
+ * alle 3 Schritte ein Griff. */
 static void
 GlStepLix(GeoGame *g, short idx)
 {
@@ -377,6 +440,12 @@ GlStepLix(GeoGame *g, short idx)
     case ST_SPLAT:
         if (++l->timer >= 12) l->state = ST_OFF;
         return;
+        /* Fallen mit fester Geschwindigkeit: 4 Punkte
+         * je Schritt, keine Beschleunigung. Jeder
+         * Zwischenpunkt (dy 1..4) wird geprueft, damit
+         * die Figur nicht durch duennen Boden faellt.
+         * Ueber 132 Punkte Fallhoehe zerschellt sie;
+         * woher 132 stammt, ist nicht vermerkt. */
     case ST_FALLER: {
         short dy;
         l->fall = (short) (l->fall + 4);
@@ -402,6 +471,11 @@ GlStepLix(GeoGame *g, short idx)
             l->state = ST_FALLER; l->fall = 0;
         }
         return;
+        /* Stufe: 24 Punkte breit (x+2 bis x+26 in
+         * Blickrichtung), 4 hoch, Oberkante 3 ueber den
+         * Fuessen. Figur steigt 8 vor und 4 hoch auf
+         * die Stufe; die naechste ueberlappt sie, so
+         * entsteht eine Treppe. Kein Kopfraum-Check. */
     case ST_BUILDER:
         if (!GlStanding(g, l)) {
             l->state = ST_FALLER; l->fall = 0; return;
@@ -415,6 +489,10 @@ GlStepLix(GeoGame *g, short idx)
         l->y = (short) (l->y - 4);
         if (--l->bricks == 0) GlBecomeWalker(l);
         return;
+        /* Tunnel: 18 Punkte hoch (y-17 bis y+1, also
+         * Figurengroesse), 16 tief vor der Figur, dann
+         * 4 Punkte vorruecken. Nur Luft: weitergehen,
+         * aber nach 24 Luftschlaegen aufgeben. */
     case ST_BASHER: {
         int steelHit; short n;
         if (!GlStanding(g, l)) {
@@ -443,6 +521,10 @@ GlStepLix(GeoGame *g, short idx)
         l->x = (short) (l->x + l->dir * 4);
         return;
     }
+        /* Schacht: 19 Punkte breit unter den Fuessen,
+         * 6 tief je Griff, Figur sinkt 3 nach. Nichts
+         * mehr zu entfernen (Stahl oder Luft): Laeufer
+         * werden und ggf. fallen. steelHit ungenutzt. */
     case ST_DIGGER: {
         int steelHit; short n;
         if (++l->timer < 3) return;
@@ -454,6 +536,9 @@ GlStepLix(GeoGame *g, short idx)
         if (l->y > g->levelH + 8) { l->state = ST_OFF; g->dead++; }
         return;
     }
+        /* Diagonale: Rechteck vor und unter der Figur
+         * wegnehmen, dann 4 vor und 3 hinunter. An
+         * Stahl umdrehen, in Luft Laeufer werden. */
     case ST_MINER: {
         int steelHit; short n;
         if (++l->timer < 4) return;
@@ -476,6 +561,13 @@ GlStepLix(GeoGame *g, short idx)
     default:
         break;
     }
+    /* Reihenfolge: Ausgang vor Boden vor Blocker vor
+     * Bewegung. Tempo 2 Punkte je Schritt. Standpunkt
+     * bis 12 Punkte hoeher suchen (Stufen, Ziegel-
+     * kanten), dann bis 12 tiefer; fehlt beides und ist
+     * vorn Luft, geht es ueber die Kante in den Fall.
+     * Sonst Wand: umdrehen. turnCool (10 am Blocker,
+     * 4 an der Wand) verhindert Zittern. */
     /* Laeufer */
     if (GlAtGoal(g, l)) {
         l->state = ST_EXITER; l->timer = 0; g->saved++;
@@ -532,6 +624,13 @@ GlStepLix(GeoGame *g, short idx)
 }
 
 /* Ganzer Spielschritt: neue Figuren, alle Figuren, Spielende. */
+/* Erst Nachschub, dann alle Figuren bewegen, dann
+ * Spielende pruefen. Eine frische Figur faellt noch
+ * im selben Schritt mit; ist kein Platz frei, wird
+ * der Spawn-Takt trotzdem neu gesetzt. Eingaenge
+ * kommen der Reihe nach dran (spawned % nHatch setzt
+ * mindestens einen voraus). Vorbei, wenn alle da
+ * waren und keine mehr aktiv ist. */
 static void
 GlStep(GeoGame *g)
 {
@@ -562,6 +661,14 @@ GlStep(GeoGame *g)
 
 /* Faehigkeit der naechsten passenden Figur bei (x,y) zuweisen.
  * Rueckgabe: Figurennummer oder -1 (kein Vorrat / keine Figur). */
+/* Naechste passende Figur im Umkreis von 28 Punkten
+ * um den Klick; verglichen werden quadrierte
+ * Abstaende, also ohne Wurzel. Gemessen wird zur
+ * Koerpermitte (y-9). Passend: Laeufer oder Blocker
+ * auf festem Boden, nicht schon Blocker bzw. am
+ * Explodieren. Gleichstand: spaetere Figur gewinnt
+ * (<=). Vorrat nur bei Erfolg abgezogen. Bauen: 12
+ * Stufen, Explodierer: 75 Schritte = 5 Sekunden. */
 static short
 GlAssign(GeoGame *g, short skill, short x, short y)
 {
