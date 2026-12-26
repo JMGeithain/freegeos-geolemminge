@@ -4,8 +4,10 @@
  * (test/main.c) gemeinsam benutzt. Darum stehen hier nur einfache
  * C-Typen und keine Fenster-, Timer- oder Zeichenfunktionen.
  *
- * Koordinaten: Jedes Level ist 640 Punkte breit und 320 bis
- * 400 Punkte hoch (wie im Lix-Original). x/y einer Figur ist
+ * Koordinaten: Jedes Level ist hoechstens 640 x 400 Punkte
+ * gross (wie im Lix-Original), kleinere Level behalten ihre
+ * echte Breite/Hoehe. Torus-Level laufen an den Raendern um.
+ * x/y einer Figur ist
  * ihre Fussmitte; der Boden
  * liegt bei y+1. Ein Logikschritt entspricht einem Lix-Physik-
  * schritt, also 15 Schritten je Sekunde.
@@ -27,11 +29,10 @@
 /* Achtung 16-Bit: 640*400 wuerde als int ueberlaufen, darum fest.
  * Masken sind Bitfelder: 640*400/8 = 32000 Byte je Maske. */
 #define GL_MASKBYTES 32000
-#define GL_MAXLIX   20
+#define GL_MAXLIX   96   /* groesstes Level: Box of Tricks, 80 */
 #define GL_NSKILL   6
-#define GL_NLEVEL   5
-#define GL_MAXHATCH 4
-#define GL_MAXGOAL  4
+/* GL_NLEVEL, GL_MAXHATCH und GL_MAXGOAL stehen in der
+ * erzeugten Tabelle glevels.goh (siehe unten). */
 
 /* Faehigkeiten in der Reihenfolge der Leiste. */
 #define SK_BLOCKER 0
@@ -41,6 +42,18 @@
 #define SK_MINER   4
 #define SK_EXPLODER 5
 
+/* Leveltabellen (Masse, Torus, Hintergrund, Eingaenge,
+ * Ausgaenge, Vorraete) erzeugt der Konverter in
+ * glevels.goh, damit die Daten nur an einer Stelle stehen.
+ * Sie stehen vor der Spielstruktur, weil diese die
+ * Hoechstzahlen der Ein-/Ausgaenge braucht. */
+#include "glevels.goh"
+
+/* Jede Figur ist immer in genau einem Zustand; die
+ * Uebergaenge stehen alle in GlStepLix. ST_OFF heisst
+ * freier Platz, ST_EXITER/ST_SPLAT sind nur kurze
+ * End-Animationen. Der Explodierer ist kein Zustand,
+ * sondern ein Countdown (boom) nebenher. */
 /* Zustaende einer Figur. */
 #define ST_OFF     0
 #define ST_FALLER  1
@@ -80,7 +93,10 @@ typedef struct {
     unsigned char *steel; /* Bitmaske: davon Stahl (unzerstoerbar) */
     GLix lix[GL_MAXLIX];
     short level;
-    short levelH;        /* Hoehe dieses Levels (320 bis 400) */
+    short levelW;        /* Breite dieses Levels (bis 640) */
+    short levelH;        /* Hoehe dieses Levels (bis 400) */
+    unsigned char torusX, torusY; /* Umlauf an den Raendern */
+    unsigned char bgR, bgG, bgB;  /* Hintergrundfarbe */
     short nHatch, nGoal;
     short hatchX[GL_MAXHATCH], hatchY[GL_MAXHATCH];
     signed char hatchDir[GL_MAXHATCH];
@@ -104,57 +120,32 @@ typedef struct {
     unsigned char changed;
 } GeoGame;
 
-/* Leveldaten: Eingaenge/Ausgaenge und Vorraete.
- * Reihenfolge: Treppenbauer, Horizontalbohrer,
- * Vertikalgraeber (zwei Eingaenge, 640 x 400), Hacker
- * (640 x 368) - vier Tutorials aus den Lix-Daten mit ihren
- * echten Vorraeten - plus die Teststrecke aus 0.1.
- * Treppenbauer behaelt seine Testvorraete aus 0.1-0.3,
- * die Teststrecke bekommt zusaetzlich Explodierer.
- * Werte vom Konverter (tools/convert_lix.py) aus den
- * Level-Dateien gelesen, siehe gdata-meta.json. */
-static const short glLevelH[GL_NLEVEL] = { 320, 320, 400, 368, 320 };
-static const short glNHatch[GL_NLEVEL] = { 1, 1, 2, 1, 1 };
-static const short glHatchX[GL_NLEVEL][GL_MAXHATCH] = {
-    { 120, 0, 0, 0 }, { 24, 0, 0, 0 }, { 96, 504, 0, 0 },
-    { 34, 0, 0, 0 }, { 96, 0, 0, 0 }
-};
-static const short glHatchY[GL_NLEVEL][GL_MAXHATCH] = {
-    { 184, 0, 0, 0 }, { 136, 0, 0, 0 }, { 176, 176, 0, 0 },
-    { 34, 0, 0, 0 }, { 240, 0, 0, 0 }
-};
-static const signed char glHatchDir[GL_NLEVEL][GL_MAXHATCH] = {
-    { 1, 0, 0, 0 }, { 1, 0, 0, 0 }, { 1, -1, 0, 0 },
-    { 1, 0, 0, 0 }, { 1, 0, 0, 0 }
-};
-static const short glNGoal[GL_NLEVEL] = { 1, 1, 1, 1, 1 };
-static const short glGoalX[GL_NLEVEL][GL_MAXGOAL] = {
-    { 448, 0, 0, 0 }, { 520, 0, 0, 0 }, { 320, 0, 0, 0 },
-    { 240, 0, 0, 0 }, { 528, 0, 0, 0 }
-};
-static const short glGoalBottom[GL_NLEVEL][GL_MAXGOAL] = {
-    { 176, 0, 0, 0 }, { 264, 0, 0, 0 }, { 384, 0, 0, 0 },
-    { 352, 0, 0, 0 }, { 256, 0, 0, 0 }
-};
-static const short glInitial[GL_NLEVEL] = { 10, 5, 20, 5, 5 };
-static const short glRequired[GL_NLEVEL] = { 1, 5, 10, 5, 3 };
-static const short glSpawnInt[GL_NLEVEL] = { 43, 42, 15, 57, 30 };
-static const short glSupplies[GL_NLEVEL][GL_NSKILL] = {
-    { 3, 15, 3, 3, 3, 0 },    /* Treppenbauer + Testvorraete */
-    { 0, 0, 30, 0, 0, 0 },    /* Horizontalbohrer: 30 Basher */
-    { 0, 0, 0, 20, 0, 0 },    /* Vertikalgraeber: 20 Graeber */
-    { 0, 0, 0, 0, 40, 0 },    /* Hacker: 40 Miner */
-    { 3, 5, 3, 3, 3, 3 }     /* Teststrecke + Explodierer */
-};
+
+/* Koordinate in Torus-Leveln an der Naht umlaufen lassen.
+ * Rueckgabe -1 heisst: ausserhalb und kein Umlauf. */
+static short
+GlWrap(short v, short size, unsigned char torus)
+{
+    if (v >= 0 && v < size) return v;
+    if (!torus) return -1;
+    v = (short) (v % size);
+    if (v < 0) v = (short) (v + size);
+    return v;
+}
 
 /* Ein Bit in einer Maske lesen. Ausserhalb links/rechts ist
- * Wand, oberhalb und unterhalb ist Luft (unten faellt man heraus). */
+ * Wand, oberhalb und unterhalb ist Luft (unten faellt man
+ * heraus) - ausser in Torus-Leveln, dort laeuft alles um.
+ * Die Maske hat immer die Maximalbreite GL_W als Zeilen-
+ * abstand, auch wenn das Level schmaler ist. */
 static int
 GlSolid(const GeoGame *g, short x, short y)
 {
     long i;
-    if (x < 0 || x >= GL_W) return 1;
-    if (y < 0 || y >= g->levelH) return 0;
+    x = GlWrap(x, g->levelW, g->torusX);
+    if (x < 0) return 1;
+    y = GlWrap(y, g->levelH, g->torusY);
+    if (y < 0) return 0;
     i = (long) y * GL_W + x;
     return (g->solid[i >> 3] >> (i & 7)) & 1;
 }
@@ -166,7 +157,9 @@ static int
 GlSteel(const GeoGame *g, short x, short y)
 {
     long i;
-    if (x < 0 || x >= GL_W || y < 0 || y >= g->levelH) return 0;
+    x = GlWrap(x, g->levelW, g->torusX);
+    y = GlWrap(y, g->levelH, g->torusY);
+    if (x < 0 || y < 0) return 0;
     i = (long) y * GL_W + x;
     return (g->steel[i >> 3] >> (i & 7)) & 1;
 }
@@ -183,13 +176,20 @@ GlSetBit(unsigned char *mask, short x, short y, int on)
     else mask[i >> 3] &= (unsigned char) ~(1 << (i & 7));
 }
 
-/* Geaenderten Ausschnitt merken (fuer das Teil-Neuzeichnen). */
+/* Geaenderten Ausschnitt merken (fuer das Teil-Neuzeichnen).
+ * Reicht eine Aenderung ueber die Torus-Naht, wird das
+ * ganze Level als geaendert gemerkt - einfacher und bei
+ * den kleinen Torus-Leveln immer noch ein einziger Blit. */
 static void
 GlMarkDirty(GeoGame *g, short l, short t, short r, short b)
 {
+    if ((g->torusX && (l < 0 || r > g->levelW)) ||
+        (g->torusY && (t < 0 || b > g->levelH))) {
+        l = 0; t = 0; r = g->levelW; b = g->levelH;
+    }
     if (l < 0) l = 0;
     if (t < 0) t = 0;
-    if (r > GL_W) r = GL_W;
+    if (r > g->levelW) r = g->levelW;
     if (b > g->levelH) b = g->levelH;
     if (!g->dirty) {
         g->dirtyL = l; g->dirtyT = t; g->dirtyR = r; g->dirtyB = b;
@@ -214,19 +214,28 @@ GlMarkDirty(GeoGame *g, short l, short t, short r, short b)
 }
 
 /* RLE-Maske entpacken: je Zeile Lauflaengen, beginnend mit
- * einem 0-Lauf (siehe tools/convert_lix.py). */
+ * einem 0-Lauf (siehe tools/convert_lix.py). Zeilenbreite
+ * ist die echte Levelbreite, Zeilenabstand in der Maske
+ * bleibt GL_W. */
+/* want wechselt nach jedem Lauf zwischen 0 und 1 und
+ * beginnt bei 0, darum steht am Zeilenanfang immer ein
+ * (evtl. leerer) 0-Lauf. Geschrieben werden nur die
+ * 1-Bits; die Maske muss vorher leer sein. Ein Lauf
+ * ueber die Breite hinaus wird abgeschnitten, sein
+ * Byte aber verbraucht. */
 static void
-GlDecodeMask(unsigned char *mask, const unsigned char *rle, short rows)
+GlDecodeMask(unsigned char *mask, const unsigned char *rle,
+             short width, short rows)
 {
     short x, y;
     const unsigned char *p = rle;
     for (y = 0; y < rows; y++) {
         int want = 0;
         x = 0;
-        while (x < GL_W) {
+        while (x < width) {
             short run = *p++;
             short i;
-            for (i = 0; i < run && x < GL_W; i++, x++) {
+            for (i = 0; i < run && x < width; i++, x++) {
                 if (want) GlSetBit(mask, x, y, 1);
             }
             want ^= 1;
@@ -236,7 +245,7 @@ GlDecodeMask(unsigned char *mask, const unsigned char *rle, short rows)
 
 /* Neues Spiel aufsetzen. Die Maskenpuffer gehoeren dem Aufrufer
  * (in GEOS ein Speicherblock, im Host-Test statische Felder). */
-/* Ablauf: Masken loeschen, Hoehe und Ein-/
+/* Ablauf: Masken loeschen, Masse/Torus/Farbe und Ein-/
  * Ausgaenge aus der Leveltabelle kopieren, Masken
  * entpacken, Figurenplaetze freigeben, Zaehler null.
  * Ungueltige Levelnummer wird still auf 0 begrenzt.
@@ -251,9 +260,13 @@ GlInit(GeoGame *g, short level,
     for (i = 0; i < GL_MASKBYTES; i++) {
         g->solid[i] = 0; g->steel[i] = 0;
     }
+    g->levelW = glLevelW[level];
     g->levelH = glLevelH[level];
-    GlDecodeMask(g->solid, solidRle, g->levelH);
-    GlDecodeMask(g->steel, steelRle, g->levelH);
+    g->torusX = glTorusX[level]; g->torusY = glTorusY[level];
+    g->bgR = glBg[level][0]; g->bgG = glBg[level][1];
+    g->bgB = glBg[level][2];
+    GlDecodeMask(g->solid, solidRle, g->levelW, g->levelH);
+    GlDecodeMask(g->steel, steelRle, g->levelW, g->levelH);
     for (i = 0; i < GL_MAXLIX; i++) {
         g->lix[i].state = ST_OFF; g->lix[i].boom = 0;
     }
@@ -316,10 +329,12 @@ GlRemoveRect(GeoGame *g, short l, short t, short r, short b, int *steelHit)
     *steelHit = 0;
     for (y = t; y < b; y++) {
         for (x = l; x < r; x++) {
-            if (x < 0 || x >= GL_W || y < 0 || y >= g->levelH) continue;
-            if (GlSteel(g, x, y)) { *steelHit = 1; continue; }
-            if (GlSolid(g, x, y)) {
-                GlSetBit(g->solid, x, y, 0); n++;
+            short wx = GlWrap(x, g->levelW, g->torusX);
+            short wy = GlWrap(y, g->levelH, g->torusY);
+            if (wx < 0 || wy < 0) continue;
+            if (GlSteel(g, wx, wy)) { *steelHit = 1; continue; }
+            if (GlSolid(g, wx, wy)) {
+                GlSetBit(g->solid, wx, wy, 0); n++;
             }
         }
     }
@@ -338,9 +353,11 @@ GlAddRect(GeoGame *g, short l, short t, short r, short b)
     if (l > r) { short s = l; l = r; r = s; }
     for (y = t; y < b; y++) {
         for (x = l; x < r; x++) {
-            if (x < 0 || x >= GL_W || y < 0 || y >= g->levelH) continue;
-            if (!GlSolid(g, x, y)) {
-                GlSetBit(g->solid, x, y, 1); n++;
+            short wx = GlWrap(x, g->levelW, g->torusX);
+            short wy = GlWrap(y, g->levelH, g->torusY);
+            if (wx < 0 || wy < 0) continue;
+            if (!GlSolid(g, wx, wy)) {
+                GlSetBit(g->solid, wx, wy, 1); n++;
             }
         }
     }
@@ -363,6 +380,11 @@ GlAtGoal(const GeoGame *g, const GLix *l)
         short dy = (short) (l->y + 1 - g->goalBottom[i]);
         if (dx < 0) dx = (short) -dx;
         if (dy < 0) dy = (short) -dy;
+        /* Ueber die Torus-Naht ist der kurze Weg der richtige. */
+        if (g->torusX && dx > g->levelW / 2)
+            dx = (short) (g->levelW - dx);
+        if (g->torusY && dy > g->levelH / 2)
+            dy = (short) (g->levelH - dy);
         if (dx <= 10 && dy <= 14) return 1;
     }
     return 0;
@@ -381,11 +403,14 @@ GlRemoveCircle(GeoGame *g, short cx, short cy, short radius)
     for (y = (short) (cy - radius); y <= cy + radius; y++) {
         for (x = (short) (cx - radius); x <= cx + radius; x++) {
             long dx = x - cx, dy = y - cy;
+            short wx, wy;
             if (dx*dx + dy*dy > r2) continue;
-            if (x < 0 || x >= GL_W || y < 0 || y >= g->levelH) continue;
-            if (GlSteel(g, x, y)) continue;
-            if (GlSolid(g, x, y)) {
-                GlSetBit(g->solid, x, y, 0); n++;
+            wx = GlWrap(x, g->levelW, g->torusX);
+            wy = GlWrap(y, g->levelH, g->torusY);
+            if (wx < 0 || wy < 0) continue;
+            if (GlSteel(g, wx, wy)) continue;
+            if (GlSolid(g, wx, wy)) {
+                GlSetBit(g->solid, wx, wy, 0); n++;
             }
         }
     }
@@ -462,7 +487,16 @@ GlStepLix(GeoGame *g, short idx)
         }
         l->y = (short) (l->y + 4);
         if (l->y > g->levelH + 8) {
-            l->state = ST_OFF; g->dead++;
+            if (g->torusY) {
+                /* Unten heraus, oben wieder herein. Die
+                 * Fallhoehe beginnt neu, sonst wuerde die
+                 * Figur nach dem Umlauf am Boden zerschellen,
+                 * obwohl sie im Original weiterfaellt. */
+                l->y = (short) (l->y - g->levelH);
+                l->fall = 0;
+            } else {
+                l->state = ST_OFF; g->dead++;
+            }
         }
         return;
     }
@@ -533,7 +567,12 @@ GlStepLix(GeoGame *g, short idx)
                          (short) (l->x + 10), (short) (l->y + 7), &steelHit);
         if (n == 0) { GlBecomeWalker(l); return; }
         l->y = (short) (l->y + 3);
-        if (l->y > g->levelH + 8) { l->state = ST_OFF; g->dead++; }
+        if (l->y > g->levelH + 8) {
+            if (g->torusY) {
+                l->y = (short) (l->y - g->levelH);
+                l->state = ST_FALLER; l->fall = 0;
+            } else { l->state = ST_OFF; g->dead++; }
+        }
         return;
     }
         /* Diagonale: Rechteck vor und unter der Figur
@@ -554,7 +593,12 @@ GlStepLix(GeoGame *g, short idx)
         }
         l->x = (short) (l->x + l->dir * 4);
         l->y = (short) (l->y + 3);
-        if (l->y > g->levelH + 8) { l->state = ST_OFF; g->dead++; }
+        if (l->y > g->levelH + 8) {
+            if (g->torusY) {
+                l->y = (short) (l->y - g->levelH);
+                l->state = ST_FALLER; l->fall = 0;
+            } else { l->state = ST_OFF; g->dead++; }
+        }
         return;
     }
     case ST_WALKER:
@@ -583,8 +627,17 @@ GlStepLix(GeoGame *g, short idx)
             GLix *o = &g->lix[i];
             short dx, dy;
             if (i == idx || o->state != ST_BLOCKER) continue;
-            dx = (short) ((o->x - l->x) * l->dir);
+            dx = (short) (o->x - l->x);
+            if (g->torusX) {
+                if (dx > g->levelW / 2) dx = (short) (dx - g->levelW);
+                if (dx < -g->levelW / 2) dx = (short) (dx + g->levelW);
+            }
+            dx = (short) (dx * l->dir);
             dy = (short) (o->y - l->y);
+            if (g->torusY) {
+                if (dy > g->levelH / 2) dy = (short) (dy - g->levelH);
+                if (dy < -g->levelH / 2) dy = (short) (dy + g->levelH);
+            }
             if (dy < 0) dy = (short) -dy;
             if (dx > 0 && dx <= 12 && dy < 20) {
                 l->dir = (signed char) -l->dir;
@@ -652,7 +705,17 @@ GlStep(GeoGame *g)
         }
         g->spawnTimer = g->spawnInterval;
     }
-    for (i = 0; i < GL_MAXLIX; i++) GlStepLix(g, i);
+    for (i = 0; i < GL_MAXLIX; i++) {
+        GLix *l = &g->lix[i];
+        GlStepLix(g, i);
+        /* Position in Torus-Leveln wieder ins Level holen,
+         * damit Zeichnen und Anklicken einfache Koordinaten
+         * sehen (die Naht-Kopie malt die UI zusaetzlich). */
+        if (g->torusX && l->state != ST_OFF)
+            l->x = GlWrap(l->x, g->levelW, 1);
+        if (g->torusY && l->state != ST_OFF)
+            l->y = GlWrap(l->y, g->levelH, 1);
+    }
     if (g->spawned >= g->initial && GlActive(g) == 0) {
         g->finished = 1;
         g->won = (g->saved >= g->required);
@@ -682,7 +745,16 @@ GlAssign(GeoGame *g, short skill, short x, short y)
         if (skill == SK_BLOCKER && l->state == ST_BLOCKER) continue;
         if (skill == SK_EXPLODER && l->boom > 0) continue;
         if (!GlStanding(g, l)) continue;
-        dx = l->x - x; dy = (l->y - 9) - y; d = dx*dx + dy*dy;
+        dx = l->x - x; dy = (l->y - 9) - y;
+        if (g->torusX) {
+            if (dx > g->levelW / 2) dx -= g->levelW;
+            if (dx < -g->levelW / 2) dx += g->levelW;
+        }
+        if (g->torusY) {
+            if (dy > g->levelH / 2) dy -= g->levelH;
+            if (dy < -g->levelH / 2) dy += g->levelH;
+        }
+        d = dx*dx + dy*dy;
         if (d <= bestDist) { bestDist = d; best = i; }
     }
     if (best < 0) return -1;

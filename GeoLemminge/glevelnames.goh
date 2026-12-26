@@ -1,0 +1,23 @@
+/* Erzeugt von tools/convert_lix.py: Levelnamen
+ * fuer Statuszeile und Levelauswahl. */
+@chunk char StrLevel0[] = "Treppenbauer (Tutorial)";
+@chunk char StrLevel1[] = "Horizontalbohrer (Tutorial)";
+@chunk char StrLevel2[] = "Vertikalgr\212ber (Tutorial)";
+@chunk char StrLevel3[] = "Hacker (Tutorial)";
+@chunk char StrLevel4[] = "About Face!";
+@chunk char StrLevel5[] = "Tribute to Sliding";
+@chunk char StrLevel6[] = "Minimalistic Platforms";
+@chunk char StrLevel7[] = "Scraping the Scripture";
+@chunk char StrLevel8[] = "Solitary Confinement";
+@chunk char StrLevel9[] = "Backslash";
+@chunk char StrLevel10[] = "3 Lix 1 Miner";
+@chunk char StrLevel11[] = "Just Mine";
+@chunk char StrLevel12[] = "Welcome to Space";
+@chunk char StrLevel13[] = "Misaligned";
+@chunk char StrLevel14[] = "Overexposure";
+@chunk char StrLevel15[] = "The Ice Box";
+@chunk char StrLevel16[] = "Ugly Bricks";
+@chunk char StrLevel17[] = "Heed the Traffic Light";
+@chunk char StrLevel18[] = "Box of Tricks";
+@chunk char StrLevel19[] = "Minefield";
+@chunk char StrLevel20[] = "Teststrecke";

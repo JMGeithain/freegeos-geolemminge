@@ -33,9 +33,26 @@ check('GHelpMenu' not in src and 'GHelpBtn' not in src,
       'kein Hilfe-Menue und kein Hilfe-Knopf')
 check('GeoLemminge' in src and '"GeoLix"' not in src,
       'Programm heisst GeoLemminge')
-check('Version 0.4' in src, 'Version 0.4 im Info-Dialog')
-check('GLevel4Item' in src and 'Horizontalbohrer' in src,
-      'Levelauswahl als Liste mit fuenf Leveln')
+check('Version 0.5.1' in src, 'Version 0.5.1 im Info-Dialog')
+# Regression 26.12.2026: Mini-Icon ohne style=tool fehlt
+# im Express-Menue (generisches Symbol statt Figur).
+icon = (pathlib.Path(__file__).parent.parent /
+        'GeoLemminge/gicon.goh').read_text()
+mini = icon.split('@visMoniker GMiniIconMoniker')[1]
+check('style = tool;' in mini.split('gstring')[0] and
+      'cachedSize = 15, 15;' in mini,
+      'Mini-Icon 15x15 mit style=tool fuer Express-Menue')
+check('MSG_GEN_PROCESS_OPEN_APPLICATION' in src and
+      'TokenDefineToken' in src and '@GAppMonikerList' in src,
+      'Token wird bei jedem Start neu definiert (kein Alt-Eintrag)')
+check('@GMiniIconMoniker' in src,
+      'Mini-Icon in der Moniker-Liste der Anwendung')
+check('GLevelListClass GLevelList' in src and 'GenDynamicListClass' in src and
+      'HINT_ITEM_GROUP_SCROLLABLE' in src and
+      'MSG_GL_LEVEL_QUERY' in src and 'IC_DISMISS' in src,
+      'Levelauswahl als Dialog-Liste mit echtem Rollbalken, ESC/Abbrechen')
+check('GDLI_numItems = GL_NLEVEL' in src,
+      'Liste zeigt alle Level (GL_NLEVEL)')
 check('SK_EXPLODER' in logic and 'GlRemoveCircle' in logic,
       'Explodierer mit Krater in der Logik')
 check("'6'" in src or "<= '6'" in src, 'Explodierer auf Taste 6')

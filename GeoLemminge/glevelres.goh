@@ -1,0 +1,410 @@
+/* Erzeugt von tools/convert_lix.py: Levelbilder
+ * und Masken, je Streifen/Level eine eigene
+ * discardable Ressource, damit bei 21 Leveln
+ * nur das aktuelle Level im Speicher stehen muss
+ * (sonst KR-16 Speicher voll). */
+@start LevelBmp0A, data;
+@include "glevel0a.goh"
+@end LevelBmp0A;
+@start LevelBmp0B, data;
+@include "glevel0b.goh"
+@end LevelBmp0B;
+@start LevelBmp0C, data;
+@include "glevel0c.goh"
+@end LevelBmp0C;
+@start LevelBmp0D, data;
+@include "glevel0d.goh"
+@end LevelBmp0D;
+@start MaskRes0, data;
+@include "gmask0.goh"
+@end MaskRes0;
+@start LevelBmp1A, data;
+@include "glevel1a.goh"
+@end LevelBmp1A;
+@start LevelBmp1B, data;
+@include "glevel1b.goh"
+@end LevelBmp1B;
+@start LevelBmp1C, data;
+@include "glevel1c.goh"
+@end LevelBmp1C;
+@start LevelBmp1D, data;
+@include "glevel1d.goh"
+@end LevelBmp1D;
+@start MaskRes1, data;
+@include "gmask1.goh"
+@end MaskRes1;
+@start LevelBmp2A, data;
+@include "glevel2a.goh"
+@end LevelBmp2A;
+@start LevelBmp2B, data;
+@include "glevel2b.goh"
+@end LevelBmp2B;
+@start LevelBmp2C, data;
+@include "glevel2c.goh"
+@end LevelBmp2C;
+@start LevelBmp2D, data;
+@include "glevel2d.goh"
+@end LevelBmp2D;
+@start LevelBmp2E, data;
+@include "glevel2e.goh"
+@end LevelBmp2E;
+@start MaskRes2, data;
+@include "gmask2.goh"
+@end MaskRes2;
+@start LevelBmp3A, data;
+@include "glevel3a.goh"
+@end LevelBmp3A;
+@start LevelBmp3B, data;
+@include "glevel3b.goh"
+@end LevelBmp3B;
+@start LevelBmp3C, data;
+@include "glevel3c.goh"
+@end LevelBmp3C;
+@start LevelBmp3D, data;
+@include "glevel3d.goh"
+@end LevelBmp3D;
+@start LevelBmp3E, data;
+@include "glevel3e.goh"
+@end LevelBmp3E;
+@start MaskRes3, data;
+@include "gmask3.goh"
+@end MaskRes3;
+@start LevelBmp4A, data;
+@include "glevel4a.goh"
+@end LevelBmp4A;
+@start LevelBmp4B, data;
+@include "glevel4b.goh"
+@end LevelBmp4B;
+@start LevelBmp4C, data;
+@include "glevel4c.goh"
+@end LevelBmp4C;
+@start LevelBmp4D, data;
+@include "glevel4d.goh"
+@end LevelBmp4D;
+@start LevelBmp4E, data;
+@include "glevel4e.goh"
+@end LevelBmp4E;
+@start MaskRes4, data;
+@include "gmask4.goh"
+@end MaskRes4;
+@start LevelBmp5A, data;
+@include "glevel5a.goh"
+@end LevelBmp5A;
+@start LevelBmp5B, data;
+@include "glevel5b.goh"
+@end LevelBmp5B;
+@start LevelBmp5C, data;
+@include "glevel5c.goh"
+@end LevelBmp5C;
+@start LevelBmp5D, data;
+@include "glevel5d.goh"
+@end LevelBmp5D;
+@start MaskRes5, data;
+@include "gmask5.goh"
+@end MaskRes5;
+@start LevelBmp6A, data;
+@include "glevel6a.goh"
+@end LevelBmp6A;
+@start LevelBmp6B, data;
+@include "glevel6b.goh"
+@end LevelBmp6B;
+@start LevelBmp6C, data;
+@include "glevel6c.goh"
+@end LevelBmp6C;
+@start LevelBmp6D, data;
+@include "glevel6d.goh"
+@end LevelBmp6D;
+@start LevelBmp6E, data;
+@include "glevel6e.goh"
+@end LevelBmp6E;
+@start MaskRes6, data;
+@include "gmask6.goh"
+@end MaskRes6;
+@start LevelBmp7A, data;
+@include "glevel7a.goh"
+@end LevelBmp7A;
+@start LevelBmp7B, data;
+@include "glevel7b.goh"
+@end LevelBmp7B;
+@start LevelBmp7C, data;
+@include "glevel7c.goh"
+@end LevelBmp7C;
+@start MaskRes7, data;
+@include "gmask7.goh"
+@end MaskRes7;
+@start LevelBmp8A, data;
+@include "glevel8a.goh"
+@end LevelBmp8A;
+@start LevelBmp8B, data;
+@include "glevel8b.goh"
+@end LevelBmp8B;
+@start LevelBmp8C, data;
+@include "glevel8c.goh"
+@end LevelBmp8C;
+@start MaskRes8, data;
+@include "gmask8.goh"
+@end MaskRes8;
+@start LevelBmp9A, data;
+@include "glevel9a.goh"
+@end LevelBmp9A;
+@start LevelBmp9B, data;
+@include "glevel9b.goh"
+@end LevelBmp9B;
+@start LevelBmp9C, data;
+@include "glevel9c.goh"
+@end LevelBmp9C;
+@start LevelBmp9D, data;
+@include "glevel9d.goh"
+@end LevelBmp9D;
+@start MaskRes9, data;
+@include "gmask9.goh"
+@end MaskRes9;
+@start LevelBmp10A, data;
+@include "glevel10a.goh"
+@end LevelBmp10A;
+@start LevelBmp10B, data;
+@include "glevel10b.goh"
+@end LevelBmp10B;
+@start LevelBmp10C, data;
+@include "glevel10c.goh"
+@end LevelBmp10C;
+@start LevelBmp10D, data;
+@include "glevel10d.goh"
+@end LevelBmp10D;
+@start LevelBmp10E, data;
+@include "glevel10e.goh"
+@end LevelBmp10E;
+@start MaskRes10, data;
+@include "gmask10.goh"
+@end MaskRes10;
+@start LevelBmp11A, data;
+@include "glevel11a.goh"
+@end LevelBmp11A;
+@start LevelBmp11B, data;
+@include "glevel11b.goh"
+@end LevelBmp11B;
+@start LevelBmp11C, data;
+@include "glevel11c.goh"
+@end LevelBmp11C;
+@start LevelBmp11D, data;
+@include "glevel11d.goh"
+@end LevelBmp11D;
+@start LevelBmp11E, data;
+@include "glevel11e.goh"
+@end LevelBmp11E;
+@start MaskRes11, data;
+@include "gmask11.goh"
+@end MaskRes11;
+@start LevelBmp12A, data;
+@include "glevel12a.goh"
+@end LevelBmp12A;
+@start LevelBmp12B, data;
+@include "glevel12b.goh"
+@end LevelBmp12B;
+@start MaskRes12, data;
+@include "gmask12.goh"
+@end MaskRes12;
+@start LevelBmp13A, data;
+@include "glevel13a.goh"
+@end LevelBmp13A;
+@start LevelBmp13B, data;
+@include "glevel13b.goh"
+@end LevelBmp13B;
+@start LevelBmp13C, data;
+@include "glevel13c.goh"
+@end LevelBmp13C;
+@start MaskRes13, data;
+@include "gmask13.goh"
+@end MaskRes13;
+@start LevelBmp14A, data;
+@include "glevel14a.goh"
+@end LevelBmp14A;
+@start LevelBmp14B, data;
+@include "glevel14b.goh"
+@end LevelBmp14B;
+@start LevelBmp14C, data;
+@include "glevel14c.goh"
+@end LevelBmp14C;
+@start LevelBmp14D, data;
+@include "glevel14d.goh"
+@end LevelBmp14D;
+@start LevelBmp14E, data;
+@include "glevel14e.goh"
+@end LevelBmp14E;
+@start MaskRes14, data;
+@include "gmask14.goh"
+@end MaskRes14;
+@start LevelBmp15A, data;
+@include "glevel15a.goh"
+@end LevelBmp15A;
+@start LevelBmp15B, data;
+@include "glevel15b.goh"
+@end LevelBmp15B;
+@start LevelBmp15C, data;
+@include "glevel15c.goh"
+@end LevelBmp15C;
+@start LevelBmp15D, data;
+@include "glevel15d.goh"
+@end LevelBmp15D;
+@start LevelBmp15E, data;
+@include "glevel15e.goh"
+@end LevelBmp15E;
+@start MaskRes15, data;
+@include "gmask15.goh"
+@end MaskRes15;
+@start LevelBmp16A, data;
+@include "glevel16a.goh"
+@end LevelBmp16A;
+@start LevelBmp16B, data;
+@include "glevel16b.goh"
+@end LevelBmp16B;
+@start LevelBmp16C, data;
+@include "glevel16c.goh"
+@end LevelBmp16C;
+@start LevelBmp16D, data;
+@include "glevel16d.goh"
+@end LevelBmp16D;
+@start LevelBmp16E, data;
+@include "glevel16e.goh"
+@end LevelBmp16E;
+@start MaskRes16, data;
+@include "gmask16.goh"
+@end MaskRes16;
+@start LevelBmp17A, data;
+@include "glevel17a.goh"
+@end LevelBmp17A;
+@start LevelBmp17B, data;
+@include "glevel17b.goh"
+@end LevelBmp17B;
+@start LevelBmp17C, data;
+@include "glevel17c.goh"
+@end LevelBmp17C;
+@start LevelBmp17D, data;
+@include "glevel17d.goh"
+@end LevelBmp17D;
+@start LevelBmp17E, data;
+@include "glevel17e.goh"
+@end LevelBmp17E;
+@start MaskRes17, data;
+@include "gmask17.goh"
+@end MaskRes17;
+@start LevelBmp18A, data;
+@include "glevel18a.goh"
+@end LevelBmp18A;
+@start LevelBmp18B, data;
+@include "glevel18b.goh"
+@end LevelBmp18B;
+@start LevelBmp18C, data;
+@include "glevel18c.goh"
+@end LevelBmp18C;
+@start LevelBmp18D, data;
+@include "glevel18d.goh"
+@end LevelBmp18D;
+@start LevelBmp18E, data;
+@include "glevel18e.goh"
+@end LevelBmp18E;
+@start MaskRes18, data;
+@include "gmask18.goh"
+@end MaskRes18;
+@start LevelBmp19A, data;
+@include "glevel19a.goh"
+@end LevelBmp19A;
+@start LevelBmp19B, data;
+@include "glevel19b.goh"
+@end LevelBmp19B;
+@start LevelBmp19C, data;
+@include "glevel19c.goh"
+@end LevelBmp19C;
+@start LevelBmp19D, data;
+@include "glevel19d.goh"
+@end LevelBmp19D;
+@start LevelBmp19E, data;
+@include "glevel19e.goh"
+@end LevelBmp19E;
+@start MaskRes19, data;
+@include "gmask19.goh"
+@end MaskRes19;
+@start LevelBmp20A, data;
+@include "glevel20a.goh"
+@end LevelBmp20A;
+@start LevelBmp20B, data;
+@include "glevel20b.goh"
+@end LevelBmp20B;
+@start LevelBmp20C, data;
+@include "glevel20c.goh"
+@end LevelBmp20C;
+@start LevelBmp20D, data;
+@include "glevel20d.goh"
+@end LevelBmp20D;
+@start MaskRes20, data;
+@include "gmask20.goh"
+@end MaskRes20;
+static const optr levelStrips[GL_NLEVEL][5] = {
+    { @BmpLevel0Strip0, @BmpLevel0Strip1, @BmpLevel0Strip2, @BmpLevel0Strip3, @BmpLevel0Strip0 },
+    { @BmpLevel1Strip0, @BmpLevel1Strip1, @BmpLevel1Strip2, @BmpLevel1Strip3, @BmpLevel1Strip0 },
+    { @BmpLevel2Strip0, @BmpLevel2Strip1, @BmpLevel2Strip2, @BmpLevel2Strip3, @BmpLevel2Strip4 },
+    { @BmpLevel3Strip0, @BmpLevel3Strip1, @BmpLevel3Strip2, @BmpLevel3Strip3, @BmpLevel3Strip4 },
+    { @BmpLevel4Strip0, @BmpLevel4Strip1, @BmpLevel4Strip2, @BmpLevel4Strip3, @BmpLevel4Strip4 },
+    { @BmpLevel5Strip0, @BmpLevel5Strip1, @BmpLevel5Strip2, @BmpLevel5Strip3, @BmpLevel5Strip0 },
+    { @BmpLevel6Strip0, @BmpLevel6Strip1, @BmpLevel6Strip2, @BmpLevel6Strip3, @BmpLevel6Strip4 },
+    { @BmpLevel7Strip0, @BmpLevel7Strip1, @BmpLevel7Strip2, @BmpLevel7Strip0, @BmpLevel7Strip0 },
+    { @BmpLevel8Strip0, @BmpLevel8Strip1, @BmpLevel8Strip2, @BmpLevel8Strip0, @BmpLevel8Strip0 },
+    { @BmpLevel9Strip0, @BmpLevel9Strip1, @BmpLevel9Strip2, @BmpLevel9Strip3, @BmpLevel9Strip0 },
+    { @BmpLevel10Strip0, @BmpLevel10Strip1, @BmpLevel10Strip2, @BmpLevel10Strip3, @BmpLevel10Strip4 },
+    { @BmpLevel11Strip0, @BmpLevel11Strip1, @BmpLevel11Strip2, @BmpLevel11Strip3, @BmpLevel11Strip4 },
+    { @BmpLevel12Strip0, @BmpLevel12Strip1, @BmpLevel12Strip0, @BmpLevel12Strip0, @BmpLevel12Strip0 },
+    { @BmpLevel13Strip0, @BmpLevel13Strip1, @BmpLevel13Strip2, @BmpLevel13Strip0, @BmpLevel13Strip0 },
+    { @BmpLevel14Strip0, @BmpLevel14Strip1, @BmpLevel14Strip2, @BmpLevel14Strip3, @BmpLevel14Strip4 },
+    { @BmpLevel15Strip0, @BmpLevel15Strip1, @BmpLevel15Strip2, @BmpLevel15Strip3, @BmpLevel15Strip4 },
+    { @BmpLevel16Strip0, @BmpLevel16Strip1, @BmpLevel16Strip2, @BmpLevel16Strip3, @BmpLevel16Strip4 },
+    { @BmpLevel17Strip0, @BmpLevel17Strip1, @BmpLevel17Strip2, @BmpLevel17Strip3, @BmpLevel17Strip4 },
+    { @BmpLevel18Strip0, @BmpLevel18Strip1, @BmpLevel18Strip2, @BmpLevel18Strip3, @BmpLevel18Strip4 },
+    { @BmpLevel19Strip0, @BmpLevel19Strip1, @BmpLevel19Strip2, @BmpLevel19Strip3, @BmpLevel19Strip4 },
+    { @BmpLevel20Strip0, @BmpLevel20Strip1, @BmpLevel20Strip2, @BmpLevel20Strip3, @BmpLevel20Strip0 },
+};
+static const optr levelMasks[GL_NLEVEL][2] = {
+    { @level0SolidRle, @level0SteelRle },
+    { @level1SolidRle, @level1SteelRle },
+    { @level2SolidRle, @level2SteelRle },
+    { @level3SolidRle, @level3SteelRle },
+    { @level4SolidRle, @level4SteelRle },
+    { @level5SolidRle, @level5SteelRle },
+    { @level6SolidRle, @level6SteelRle },
+    { @level7SolidRle, @level7SteelRle },
+    { @level8SolidRle, @level8SteelRle },
+    { @level9SolidRle, @level9SteelRle },
+    { @level10SolidRle, @level10SteelRle },
+    { @level11SolidRle, @level11SteelRle },
+    { @level12SolidRle, @level12SteelRle },
+    { @level13SolidRle, @level13SteelRle },
+    { @level14SolidRle, @level14SteelRle },
+    { @level15SolidRle, @level15SteelRle },
+    { @level16SolidRle, @level16SteelRle },
+    { @level17SolidRle, @level17SteelRle },
+    { @level18SolidRle, @level18SteelRle },
+    { @level19SolidRle, @level19SteelRle },
+    { @level20SolidRle, @level20SteelRle },
+};
+static const optr levelNames[GL_NLEVEL] = {
+    @StrLevel0,
+    @StrLevel1,
+    @StrLevel2,
+    @StrLevel3,
+    @StrLevel4,
+    @StrLevel5,
+    @StrLevel6,
+    @StrLevel7,
+    @StrLevel8,
+    @StrLevel9,
+    @StrLevel10,
+    @StrLevel11,
+    @StrLevel12,
+    @StrLevel13,
+    @StrLevel14,
+    @StrLevel15,
+    @StrLevel16,
+    @StrLevel17,
+    @StrLevel18,
+    @StrLevel19,
+    @StrLevel20,
+};

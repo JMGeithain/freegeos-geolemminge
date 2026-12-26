@@ -1,12 +1,47 @@
-GeoLemminge Hilfe (Vorschlag, noch keine echte Hilfedatei)
+GeoLemminge Hilfe - Quelle der echten Hilfedatei
+================================================
 
-Ziel: Bringe genuegend Figuren vom Eingang zum Ausgang.
-Waehle unten eine Faehigkeit (Blocker, Treppenbauer, Basher,
-Graeber, Miner, Sprengen) oder druecke 1 bis 6, und klicke
-dann auf eine Figur. Sprengen gibt der Figur einen
-Countdown von fuenf Sekunden, dann explodiert sie und
-reisst einen Krater in zerstoerbares Gelaende.
-Zuweisung geht auch in Pause (Leertaste).
-R startet das Level neu, L wechselt das Level, die
-Levelauswahl steht im Spiel-Menue, F11 schaltet Vollbild,
-ESC pausiert. Stahl kann nicht zerstoert werden.
+Aus dieser Datei wird mit dem Hilfe-Generator die compilierte
+GeoWrite-Hilfe "GeoLemminge Hilfe" erzeugt
+(fertig/GLEMMH.000, gehört nach USERDATA\HELP):
+
+  python3 hilfe_erzeugen.py HILFE-VORSCHLAG.TXT \
+      --name "GeoLemminge Hilfe" --ausgabe GLEMMH.000
+
+Ein Kontext: TOC. Geöffnet wird die Hilfe mit dem Fragezeichen
+oben im Fenster oder mit F1; ein eigenes Hilfe-Menü gibt es
+nicht, weil das Fragezeichen schon die Hilfe öffnet.
+
+--- Kontext: TOC ---
+
+GeoLemminge
+
+Ziel: Bringe genügend Figuren vom Eingang zum Ausgang. Die
+Figuren laufen von selbst; du gibst ihnen Fähigkeiten, damit
+sie den Weg schaffen.
+
+Fähigkeiten: Wähle unten eine Fähigkeit oder drücke eine
+Zifferntaste, und klicke dann auf eine Figur.
+
+- 1 Blocker: Die Figur bleibt stehen und dreht die anderen um.
+- 2 Treppenbauer: Die Figur baut eine Treppe nach oben.
+- 3 Basher: Die Figur gräbt waagerecht durch zerstörbares Gelände.
+- 4 Gräber: Die Figur gräbt senkrecht nach unten.
+- 5 Miner: Die Figur gräbt schräg nach unten.
+- 6 Sprengen: Die Figur bekommt einen Countdown von fünf Sekunden, dann explodiert sie und reißt einen Krater in zerstörbares Gelände.
+
+Stahl kann nicht zerstört werden. Die Vorräte stehen in der
+Leiste; eine 99 bedeutet: unendlich viele.
+
+Tasten: Die Zuweisung einer Fähigkeit geht auch in der Pause.
+
+- Leertaste oder ESC: Pause an/aus
+- 1 bis 6: Fähigkeit wählen
+- R: Level neu starten
+- L: nächstes Level
+- F11: Vollbild an/aus
+- F1: diese Hilfe
+
+Level wählen: Im Spiel-Menü steht die Levelauswahl mit allen
+21 Leveln. OK startet das gewählte Level, Abbrechen oder ESC
+lässt das laufende Spiel unverändert.

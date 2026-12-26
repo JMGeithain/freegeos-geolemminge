@@ -1,10 +1,139 @@
-# GeoLemminge – Testbericht 0.3 und 0.4
+# GeoLemminge – Testbericht 0.5.1 (und 0.3/0.4/0.5)
+
+Stand: 26. Dezember 2026. Basis ist der lokale 0.5-Stand
+inkl. Hilfe vom 25. Dezember (`fertig/GLEMMH.000`,
+16.696 Byte, nach `USERDATA\HELP`) und der ausführlichen
+Kommentare; nichts davon wurde entfernt. 0.5/0.5.1 sind
+nicht hochgeladen.
+
+## 0.5.1: Mini-Icon im Express-Menü
+
+Ursache: `GMiniIconMoniker` (15×15) trug `style = icon`.
+Das Express-Menü sucht mit `VMS_TOOL` ein Tool-Symbol und
+fällt sonst auf das generische Symbol zurück. Schwester-
+Apps mit sichtbarem Mini-Icon (GeoBounce, GeoSand,
+Metronom, Klavier) deklarieren `style = tool`. Fix in
+`gicon.goh` und im Konverter `tools/convert_lix.py`, damit
+der Fehler bei erneuter Konvertierung nicht zurückkommt.
+
+Token-Datenbank: Die Oberfläche trägt ein Token nur ein,
+wenn es fehlt (`GenApplicationInstallToken`), und das
+Express-Menü wird beim GEOS-Start aufgebaut. Deshalb
+schreibt GeoLemminge sein Token bei jedem Start neu
+(`TokenDefineToken` in `MSG_GEN_PROCESS_OPEN_APPLICATION`,
+benannte Moniker-Liste in der Icon-Ressource). Für
+Johannes heißt das: neue Fassung nach `WORLD`, einmal
+starten, GEOS neu starten – dann steht das farbige
+Mini-Icon im Express-Menü. Die Token-Datenbank darf nicht
+gelöscht werden (getestet: ohne gemeinsame Datenbank
+startet FreeGEOS mit Fehler UI-25 nicht).
+
+Tests 0.5.1:
+
+- Bau normale und EC-Fassung: 0 Warnungen, 0 Fehler.
+  `glemming.geo` 882.184 Byte, SHA-256
+  `c76657664a9be15832bb57698500e083bdf6be993bc713434d7ed1c3699c3355`;
+  `glemmiec.geo` 889.636 Byte, SHA-256
+  `8d2e7f9215dbc13bd017445604afc1c4e4ae33825723395bfb4ac4210fae1f04`.
+- Host: 363 Prüfungen, 0 Fehler. Strukturtest 0 Fehler,
+  inkl. neuer Regression: Mini-Icon 15×15 mit
+  `style = tool`, in der Moniker-Liste, Token wird bei
+  jedem Start neu definiert, Version 0.5.1 im Info-Dialog.
+  Leveltest: 21 Level, 0 Fehler.
+- Basebox/FreeGEOS 800×600, exakte Auslieferungsdatei:
+  Alt-Zustand nachgestellt (alte 0.5-Fassung einmal
+  gestartet, GEOS neu gestartet: generisches Symbol wie
+  auf Johannes' Screenshot), dann 0.5.1 eingesetzt, einmal
+  gestartet, GEOS neu gestartet: farbiges Mini-Icon im
+  Express-Menü (`bilder/express-menue.png`) und in der
+  GeoManager-Listenansicht (`bilder/listenansicht.png`),
+  große Ansicht unverändert. Programmstart, Figuren
+  laufen, Info „Version 0.5.1“ mit JME-Logo, ESC schließt,
+  F11 hin und zurück, EC-Fassung startet.
+- Grenzen: Mini-Icon ist die vorhandene Figur auf 15×15
+  (unterer Teil auf Ziegelboden), farbig und erkennbar,
+  aber klein. Kein neues Level komplett durchgespielt,
+  echte 640×480 nicht geprüft, Johannes' Retest steht aus.
+
 
 Stand: 19. Dezember 2026. Alle Laufzeittests in Basebox mit
-FreeGEOS (800×600), mit der exakt ausgelieferten Datei.
-Basebox-Screenshots vertauschen Rot und Blau; die Bilder im
-Paket sind farbkorrigiert. Parallel laufende andere
-Basebox-Projekte bremsten die CPU, Zeitangaben sind grob.
+FreeGEOS (800×600), mit der exakt ausgelieferten Datei
+(`glemming.geo` 882.076 Byte, SHA-256
+`ad17ef288f3483f7fc0b4e6d19895880cb28a9e9fed70ad1775504a307b4382d`;
+EC-Fassung `glemmiec.geo` 889.528 Byte). Basebox-Screenshots
+vertauschen Rot und Blau; die Bilder im Paket sind
+farbkorrigiert.
+
+## 0.5: 16 weitere echte Level, insgesamt 21
+
+Neu: About Face!, Tribute to Sliding, Minimalistic
+Platforms, Scraping the Scripture, Solitary Confinement,
+Backslash, 3 Lix 1 Miner, Just Mine, Welcome to Space,
+Misaligned, Overexposure, The Ice Box, Ugly Bricks, Heed
+the Traffic Light, Box of Tricks, Minefield. Damit sind
+alle Level enthalten, die mit den vorhandenen Fähigkeiten,
+ohne Gefahren und mit höchstens 640×400 spielbar sind.
+Ausgelassen: „Downward Reduction Solitaire“ (150 Figuren).
+
+Engine: variable Levelbreite/-höhe, Torus-Umlauf X/Y,
+bis 96 Figuren (Box of Tricks: 80) und 32 Eingänge
+(Minefield: 30), Tile-Gruppen, dunkle und
+No-overwrite-Tiles, Hintergrundfarbe je Level, unendliche
+Vorräte als 99. Leveldaten gesamt rund 773 KB, je Streifen
+und Maske eigene `discardable` Ressource, 4-Bit-Bilder mit
+eigener 16-Farben-Palette je Level; `.geo` 882.076 Byte
+(0.4: 283.538 Byte). Beim Durchwechseln aller 21 Level in
+Basebox kein KR-16 und kein Speicherfehler.
+
+Levelauswahl: Dialog mit echter scrollbarer Liste der
+Oberfläche (GenDynamicList, Rollbalken, 12 Zeilen), OK
+startet, Abbrechen und ESC lassen das Spiel unverändert
+(ESC musste über eine eigene Listenklasse und direkte
+Dialog-Knöpfe gangbar gemacht werden, in Basebox geprüft).
+Taste `L` zyklisch durch alle 21 Level, Auswahl im Dialog
+wird mitgeführt.
+
+Tests 0.5:
+
+- Host: 363 Prüfungen, 0 Fehler (alle 21 Level: Masken,
+  Maße, Ein-/Ausgänge, Ziel, Spawn und 200 Schritte je
+  Level; Torus X/Y; Box of Tricks 80 Figuren gespawnt;
+  Minefield 30 Eingänge und Vorräte 99; Fähigkeiten,
+  Explodierer, Gewinn/Verlust, Zeichenmessung 4,3 %).
+- `test/check_levels.py`: 21 Level gegen die
+  Lix-Quelldateien (Titel, Maße, Figuren, Ziel, Vorräte,
+  Ein-/Ausgänge, keine Gefahren/fremden Fähigkeiten),
+  0 Fehler.
+- `test/check_zeichnen.py`: 21 Strukturprüfungen, 0 Fehler
+  (kein Hilfe-Menü, Dialogliste mit Rollbalken/ESC,
+  Flacker- und Schwarz-Schutz).
+- Bau: 0 Warnungen, 0 Fehler, normale und EC-Fassung.
+- Basebox/FreeGEOS 800×600 mit der Auslieferungsdatei:
+  alle 21 Level per `L` gestartet, Figuren laufen, Status
+  und Vorräte stimmen, kein KR-16; Leveldialog öffnen,
+  scrollen, ESC und Abbrechen ohne Start; Basher in
+  About Face! (18→15, Tunnel sichtbar), Sprengen in
+  Minefield (99→98), Basher auf der Teststrecke (3→2,
+  Tunnel in der Säule, 1 gerettet); Pause-Banner und
+  Weiter, Neustart; Info „Version 0.5“ mit JME-Logo und
+  ESC; 16 und 256 Farben; F11 hin und zurück; EC-Start
+  als „EC GeoLemminge“. Screenshots angesehen und
+  farbkorrigiert im Paket (`bilder/`).
+
+Ehrliche Grenzen 0.5:
+
+- Kein Level der neuen sechzehn wurde komplett
+  durchgespielt; Lösbarkeit wie im Original muss Johannes'
+  Retest zeigen. Ein Laufzeit-Gewinn wurde nicht erreicht
+  (Teststrecke 1/3 gerettet, Gewinn host-getestet).
+- Einmal KR-09 in einer langen Sitzung (alle Level,
+  Fähigkeiten, Farbwechsel, dann F11). Frisch gestartet
+  (Farbwechsel + F11) und in der Wiederholung der langen
+  Sitzung trat er nicht wieder auf; Ursache nicht gefunden.
+- Echte 640×480-Auflösung nicht geprüft; Dialog (12 Zeilen)
+  und Info sind für kleine Bildschirme ausgelegt.
+- Keine echte Hilfedatei, Steam-Falle nur Dekoration,
+  Verlustmeldung nur host-getestet.
 
 ## 0.3: Schwarz-Neuaufbau beim Umschalten
 

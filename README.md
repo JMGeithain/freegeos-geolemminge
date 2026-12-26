@@ -1,4 +1,4 @@
-# GeoLemminge 0.4 (Prototyp) für FreeGEOS
+# GeoLemminge 0.5.1 (Prototyp) für FreeGEOS
 
 GeoLemminge ist eine neu geschriebene FreeGEOS-Umsetzung des
 Puzzle-Spiels **Lix** von Simon Naarmann. Grafiken, Sprites,
@@ -9,6 +9,58 @@ GEOS-Umsetzung ist neu geschrieben. DejaVu-Schrift und
 nicht-CC0-Musik werden nicht verwendet.
 
 ![Treppenbauer](bilder/start.png)
+
+## Neu in 0.5.1
+
+- **Mini-Icon im Express-Menü:** Das kleine Symbol (15×15)
+  war als `style = icon` deklariert; das Express-Menü sucht
+  aber ein Tool-Symbol (`style = tool`, wie bei GeoBounce,
+  GeoSand, Metronom und Klavier) und zeigte sonst nur ein
+  generisches Symbol (Johannes, 26. Dezember 2026). Jetzt
+  trägt das Mini-Icon `style = tool` und erscheint farbig
+  im Express-Menü und in der GeoManager-Listenansicht.
+- **Alter Token-Eintrag wird ersetzt:** Die Oberfläche trägt
+  ein Token nur ein, wenn es fehlt; ein alter Eintrag ohne
+  Mini-Icon bliebe sonst für immer stehen. GeoLemminge
+  schreibt sein Token deshalb bei jedem Start neu in die
+  Token-Datenbank (`TokenDefineToken`). Sichtbar wird das
+  Mini-Icon nach dem nächsten GEOS-Start, weil das
+  Express-Menü beim Start aufgebaut wird: neue Fassung
+  installieren, GeoLemminge einmal starten, GEOS neu
+  starten. Kein Löschen der Token-Datenbank nötig.
+- Übriges Verhalten unverändert: 21 Level, Leveldialog,
+  Selbstmord-Lemming, kein Hilfe-Menü (Fragezeichen öffnet
+  die Hilfe), Info mit JME-Logo und ESC, flackerfrei.
+
+![Express-Menü mit Mini-Icon](bilder/express-menue.png)
+![GeoManager-Listenansicht](bilder/listenansicht.png)
+
+## Neu in 0.5
+
+- **16 weitere echte Einzelspieler-Level** aus den Lix-Daten,
+  insgesamt jetzt **21 Level**: die vier Tutorials, sechzehn
+  echte Level und die Teststrecke. Alle Level, die mit den
+  vorhandenen Fähigkeiten (Blocker, Treppenbauer, Basher,
+  Gräber, Miner, Sprengen) und ohne Gefahren spielbar sind
+  und höchstens 640×400 groß sind, sind jetzt enthalten.
+- **Levelauswahl als Dialog** mit echter scrollbarer Liste
+  der Oberfläche (Rollbalken, 12 Zeilen sichtbar): Spiel-Menü
+  „Level wählen“, OK startet, Abbrechen oder ESC lässt das
+  laufende Spiel unverändert. Taste `L` schaltet weiterhin
+  zyklisch durch alle 21 Level.
+- Neue Engine-Fähigkeiten für die echten Level: variable
+  Levelbreite und -höhe, Torus-Level (Figuren laufen an den
+  Rändern um), bis 80 Figuren und 30 Eingänge, Tile-Gruppen,
+  dunkle und No-overwrite-Tiles, Hintergrundfarbe je Level.
+- Echte Namen, Vorräte, Eingänge/Ausgänge und Maße aus den
+  Level-Dateien. Unendliche Vorräte (Minefield: Blocker und
+  Sprengen) stehen als 99 in der Leiste.
+- Ausgelassen ist nur „Downward Reduction Solitaire“ mit
+  150 Figuren; das sprengt den Rahmen dieser Umsetzung.
+
+![Alle 21 Level](bilder/alle-level.png)
+![About Face!](bilder/about-face.png)
+![Minefield](bilder/minefield.png)
 
 ## Neu in 0.4
 
@@ -33,12 +85,7 @@ nicht-CC0-Musik werden nicht verwendet.
   damit die fünf Level in den konventionellen Speicher
   passen (sonst KR-16 „Speicher voll“).
 
-![Horizontalbohrer](bilder/horizontalbohrer.png)
-![Vertikalgräber](bilder/vertikalgraeber.png)
-![Hacker](bilder/hacker.png)
 ![Levelauswahl](bilder/levelauswahl.png)
-![Explodierer-Countdown](bilder/explodierer-countdown.png)
-![Explodierer-Krater](bilder/explodierer-krater.png)
 
 ## Neu in 0.3
 
@@ -72,14 +119,22 @@ wird dann neu alles aufgebaut.“
 ## Installation
 
 **Wichtig:** Die alte Fassung in `WORLD` ersetzen (alte
-`glemming.geo` aus 0.2/0.3 bzw. `geolix.geo` aus 0.1
+`glemming.geo` aus 0.4 oder früher bzw. `geolix.geo` aus 0.1
 entfernen, damit nicht mehrere Fassungen nebeneinander
 liegen). Danach nur **eine** der beiden Dateien nach `WORLD`
 kopieren und GEOS neu starten:
 
-- `fertig/glemming.geo` (283.538 Byte) – normale Fassung
-- `fertig/glemmiec.geo` (290.446 Byte) – EC-Testfassung, nur
+- `fertig/glemming.geo` (882.076 Byte) – normale Fassung
+- `fertig/glemmiec.geo` (889.528 Byte) – EC-Testfassung, nur
   zum Prüfen
+
+**Hilfe:** `fertig/GLEMMH.000` („GeoLemminge Hilfe“) in den
+Ordner `USERDATA\HELP` kopieren. Geöffnet wird sie mit dem
+Fragezeichen oben im Fenster oder mit F1; ein eigenes
+Hilfe-Menü gibt es nicht, weil das Fragezeichen schon die
+Hilfe öffnet.
+
+![Hilfe](bilder/hilfe.png)
 
 Beide Namen sind 8.3-konform. Token `GLEM`, Hersteller-ID
 16506. Vor der Veröffentlichung wurde der Token auf
@@ -88,28 +143,39 @@ Websuche): kein fremdes Programm mit Token `GLEM` gefunden.
 
 SHA-256:
 
-- glemming.geo: `51114af027f41e99aecd4f8c676896bf158654edede1e6c2b32bb253e59ca47e`
-- glemmiec.geo: `d42c73b604d3e4cd71b4165f9bad48f20d9be9aab92393829f69411ec66734e9`
+- glemming.geo: `ad17ef288f3483f7fc0b4e6d19895880cb28a9e9fed70ad1775504a307b4382d`
+- glemmiec.geo: `863ce0489c716402ab1bd9668a81e37f863d777ab6c680a6042f6f6837d1838f`
 
 ## Spiel
 
-Fünf Level (Spiel-Menü oder Taste `L`):
+21 Level (Spiel-Menü „Level wählen“ oder Taste `L`):
 
-1. **Treppenbauer (Tutorial)** – Original-Level „Builders“
-   (640×320, 10 Figuren, 1 muss gerettet werden, 15
-   Treppenbauer plus je 3 Testvorräte Blocker/Basher/
-   Gräber/Miner).
-2. **Horizontalbohrer (Tutorial)** – Original-Level
-   „Bashers“ (5 Figuren, alle retten, 30 Basher).
-3. **Vertikalgräber (Tutorial)** – Original-Level
-   „Diggers“ (640×400, zwei Eingänge, 20 Figuren, 10
-   retten, 20 Gräber).
-4. **Hacker (Tutorial)** – Original-Level „Miners“
-   (640×368, 5 Figuren, alle retten, 40 Miner).
-5. **Teststrecke** – Testlevel aus denselben Lix-Tiles
-   (kein Originallevel): 5 Figuren, 3 retten, zerstörbare
-   Säule, Stahlzaun und Testvorräte für alle sechs
-   Fähigkeiten inkl. 3 Sprengen.
+1. Treppenbauer (Tutorial)
+2. Horizontalbohrer (Tutorial)
+3. Vertikalgräber (Tutorial)
+4. Hacker (Tutorial)
+5. About Face! (Clam)
+6. Tribute to Sliding (Clam Spammer)
+7. Minimalistic Platforms (Nepster)
+8. Scraping the Scripture (Simon)
+9. Solitary Confinement (geoo, Torus)
+10. Backslash (geoo)
+11. 3 Lix 1 Miner (geoo, Torus)
+12. Just Mine (geoo, Torus)
+13. Welcome to Space (geoo, Torus)
+14. Misaligned (geoo, Torus)
+15. Overexposure (Rubix)
+16. The Ice Box (Rubix, 8 Eingänge)
+17. Ugly Bricks (Nepster)
+18. Heed the Traffic Light (Nepster)
+19. Box of Tricks (Clam, 80 Figuren)
+20. Minefield (geoo, 30 Eingänge, Blocker/Sprengen unendlich)
+21. Teststrecke (Testlevel, kein Originallevel)
+
+Die echten Level behalten ihre Originaltitel, Maße, Vorräte
+und Rettungsziele. Der Treppenbauer behält zusätzlich je 3
+Testvorräte Blocker/Basher/Gräber/Miner wie in 0.4, die
+Teststrecke Testvorräte für alle sechs Fähigkeiten.
 
 Bedienung:
 
@@ -117,8 +183,9 @@ Bedienung:
   auf eine Figur klicken: 1 Blocker, 2 Treppenbauer,
   3 Basher, 4 Gräber, 5 Miner, 6 Sprengen (Explodierer).
 - Leertaste oder Pause-Knopf: Pause. `R` oder Neustart.
-- `L`: nächstes Level. `F11`: Vollbild an/aus.
-- Ansicht-Menü: 16 oder 256 Farben.
+- `L`: nächstes Level. Spiel-Menü „Level wählen“: Dialog
+  mit Liste und Rollbalken, OK startet, ESC bricht ab.
+- `F11`: Vollbild an/aus. Ansicht-Menü: 16 oder 256 Farben.
 - Datei-Menü: Info über GeoLemminge (ESC schließt).
 
 ## Bauen und Testen
@@ -132,19 +199,25 @@ python3 tools/convert_lix.py   # Level/Sprites erzeugen
 ROOT_DIR=... LOCAL_ROOT=... WATCOM=... sh build.sh
 gcc -O2 -o /tmp/gltest test/main.c && /tmp/gltest
 python3 test/check_zeichnen.py
+python3 test/check_levels.py
 ```
 
 ## Grenzen
 
-- Prototyp: keine echte Hilfedatei (Fragezeichen/F1 zeigen
-  noch nichts), keine Musik/Soundeffekte, Steam-Falle nur
+- Prototyp: keine Musik/Soundeffekte, Steam-Falle nur
   Dekoration, Verlustmeldung nur host-getestet.
 - Echte 640×480-Auflösung noch nicht geprüft.
 - Beim F11-Umschalten kann die Oberfläche selbst noch einen
   kurzen Moment ein leeres Fenster zeigen; der sekundenlange
   Schwarz-Neuaufbau aus 0.2 ist behoben (Messung im
-  Testbericht), Johannes' Retest auf echter Hardware steht
-  aus.
+  Testbericht).
+- Die neuen Level sind angespielt und im Host-Test geprüft,
+  aber nicht alle komplett durchgespielt; ob jedes wie im
+  Original lösbar ist, zeigt erst Johannes' Retest.
+- In einer langen Basebox-Sitzung (alle Level, Fähigkeiten,
+  Farbwechsel, F11) trat einmal KR-09 auf; frisch gestartet
+  und in der Wiederholung derselben Schritte nicht wieder.
+  Details im Testbericht.
 
 ## Lizenz / Attribution
 
