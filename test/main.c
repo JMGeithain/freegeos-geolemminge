@@ -15,22 +15,15 @@ static int checks, failures;
 
 static void fresh(short level)
 {
-    static const unsigned char *masks[GL_NLEVEL][2] = {
-        { level0SolidRle, level0SteelRle },
-        { level1SolidRle, level1SteelRle },
-        { level2SolidRle, level2SteelRle },
-        { level3SolidRle, level3SteelRle },
-        { level4SolidRle, level4SteelRle }
-    };
     g.solid = solidBuf; g.steel = steelBuf;
-    GlInit(&g, level, masks[level][0], masks[level][1]);
+    GlInit(&g, level, hostMasks[level][0], hostMasks[level][1]);
 }
 
 /* Flache Testlandschaft: Boden ab y=256, optional Wand/Stahl. */
 static void flat(void)
 {
     int x, y;
-    fresh(4);
+    fresh(20);
     memset(solidBuf, 0, sizeof(solidBuf));
     memset(steelBuf, 0, sizeof(steelBuf));
     for (y = 256; y < GL_H; y++)
@@ -65,30 +58,42 @@ int main(void)
     CHECK(GlSolid(&g,120,256), "Builders: Boden unter Eingang fest");
     CHECK(!GlSolid(&g,120,200), "Builders: Luft unter Eingang frei");
     CHECK(GlSolid(&g,448,176), "Builders: Podest unter Ausgang fest");
-    fresh(4);
+    fresh(20);
     CHECK(GlSolid(&g,100,256) && !GlSolid(&g,100,255), "Teststrecke: Boden");
     CHECK(GlSteel(&g,592,224), "Teststrecke: Stahlzaun");
     CHECK(GlSolid(&g,304,240) && !GlSteel(&g,304,240), "Teststrecke: Saeule zerstoerbar");
 
-    /* --- Neue Tutorials (0.4): Masken, Vorraete, Eingaenge --- */
+    /* --- Alle 21 Level (0.5): Masken, Masse, Start --- */
     {
-        static const int solidCount[GL_NLEVEL] =
-            { 69072, 100990, 92979, 139266, 44288 };
-        static const int steelCount[GL_NLEVEL] =
-            { 9136, 1385, 44138, 47079, 1792 };
-        static const int heights[GL_NLEVEL] = { 320, 320, 400, 368, 320 };
         int lv;
+        CHECK(GL_NLEVEL == 21, "21 Level");
         for (lv = 0; lv < GL_NLEVEL; lv++) {
             fresh(lv);
             n = 0;
             for (y = 0; y < g.levelH; y++)
-                for (x = 0; x < GL_W; x++) n += GlSolid(&g,x,y);
-            CHECK(n == solidCount[lv], "Level: Zahl fester Punkte");
+                for (x = 0; x < g.levelW; x++) n += GlSolid(&g,x,y);
+            CHECK(n == hostSolidCount[lv], "Level: Zahl fester Punkte");
             n = 0;
             for (y = 0; y < g.levelH; y++)
-                for (x = 0; x < GL_W; x++) n += GlSteel(&g,x,y);
-            CHECK(n == steelCount[lv], "Level: Zahl Stahlpunkte");
-            CHECK(g.levelH == heights[lv], "Level: Hoehe");
+                for (x = 0; x < g.levelW; x++) n += GlSteel(&g,x,y);
+            CHECK(n == hostSteelCount[lv], "Level: Zahl Stahlpunkte");
+            CHECK(g.levelW > 0 && g.levelW <= 640 &&
+                  g.levelH > 0 && g.levelH <= 400, "Level: Masse");
+            CHECK(g.nHatch >= 1 && g.nGoal >= 1 &&
+                  g.required >= 1 && g.required <= g.initial,
+                  "Level: Eingaenge, Ausgaenge, Ziel");
+            /* Jedes Level laeuft: Figuren erscheinen und
+             * bleiben im Level (Torus-Naht inklusive). */
+            steps(200);
+            CHECK(g.spawned > 0, "Level: Figuren gespawnt");
+            for (x = 0; x < GL_MAXLIX; x++) {
+                if (g.lix[x].state == ST_OFF) continue;
+                CHECK(g.lix[x].x >= 0 && g.lix[x].x < g.levelW,
+                      "Level: Figur x im Level");
+                if (g.torusY)
+                    CHECK(g.lix[x].y >= 0 && g.lix[x].y < g.levelH,
+                          "Level: Figur y im Torus-Level");
+            }
         }
     }
     fresh(1);
@@ -101,9 +106,35 @@ int main(void)
     fresh(3);
     CHECK(g.supplies[SK_MINER] == 40 && g.initial == 5 &&
           g.required == 5, "Hacker: echte Vorraete");
-    fresh(4);
+    fresh(18);
+    CHECK(g.initial == 80 && g.required == 60 &&
+          g.supplies[SK_DIGGER] == 20, "Box of Tricks: 80 Figuren");
+    steps(15 * 200);
+    CHECK(g.spawned == 80, "Box of Tricks: alle 80 gespawnt");
+    fresh(19);
+    CHECK(g.nHatch == 30 && g.supplies[SK_BLOCKER] == 99 &&
+          g.supplies[SK_EXPLODER] == 99,
+          "Minefield: 30 Eingaenge, unendliche Vorraete als 99");
+    steps(60);
+    CHECK(g.spawned == 30, "Minefield: alle 30 gespawnt");
+    fresh(20);
     CHECK(g.supplies[SK_EXPLODER] == 3,
           "Teststrecke: Explodierer-Testvorrat");
+    /* Torus: Laeufer kommt links wieder herein, Faller oben. */
+    fresh(12); /* Welcome to Space, Torus X und Y */
+    CHECK(g.torusX && g.torusY && g.levelW == 384 &&
+          g.levelH == 160, "Welcome to Space: Torus und Masse");
+    memset(solidBuf, 0, sizeof(solidBuf));
+    memset(steelBuf, 0, sizeof(steelBuf));
+    for (x = 0; x < g.levelW; x++) GlSetBit(solidBuf, x, 100, 1);
+    g.spawned = g.initial;
+    l = put(382, 99, 1, ST_WALKER); steps(4);
+    CHECK(l->x < 10 && l->state == ST_WALKER,
+          "Torus X: Laeufer laeuft ueber die Naht");
+    memset(solidBuf, 0, sizeof(solidBuf));
+    l = put(100, 150, 1, ST_FALLER); steps(10);
+    CHECK(l->state == ST_FALLER && l->y < 160,
+          "Torus Y: Faller kommt oben wieder herein");
     /* Zwei Eingaenge: Figuren kommen abwechselnd, die rechte
      * laeuft nach links. */
     fresh(2); steps(16 + 15);
@@ -112,7 +143,7 @@ int main(void)
           "Rechter Eingang schickt nach links");
 
     /* --- Spawn, Fallen, Laufen, Ausgang --- */
-    fresh(4); steps(16);
+    fresh(20); steps(16);
     CHECK(g.spawned == 1, "Spawn nach einer Sekunde");
     steps(30);
     CHECK(GlActive(&g) >= 1, "Figur aktiv nach Fall");
@@ -246,7 +277,7 @@ int main(void)
     CHECK(g.finished && !g.won, "Verlust erkannt");
 
     /* --- Ganzes Testlevel laeuft ohne Absturz durch --- */
-    fresh(4); steps(15 * 60);
+    fresh(20); steps(15 * 60);
     CHECK(g.spawned == 5, "Alle Figuren der Teststrecke gespawnt");
 
     /* --- Zeichenmessung fuer die Flackerfreiheit (0.2) ---
