@@ -217,9 +217,12 @@
         GSEndString()
     }
 }
+/* Mini-Icon fuer Express-Menue und Listenansicht:
+ * style = tool ist Pflicht, mit style = icon zeigt
+ * das Express-Menue nur ein generisches Symbol. */
 @visMoniker GMiniIconMoniker = {
     size = tiny;
-    style = icon;
+    style = tool;
     aspectRatio = normal;
     color = color4;
     cachedSize = 15, 15;

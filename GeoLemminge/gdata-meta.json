@@ -1,91 +1,20 @@
 {
- "palette": [
-  [
-   222,
-   203,
-   159
-  ],
-  [
-   217,
-   178,
-   95
-  ],
-  [
-   183,
-   174,
-   153
-  ],
-  [
-   190,
-   135,
-   41
-  ],
-  [
-   136,
-   133,
-   123
-  ],
-  [
-   116,
-   119,
-   119
-  ],
-  [
-   108,
-   113,
-   100
-  ],
-  [
-   174,
-   87,
-   44
-  ],
-  [
-   132,
-   92,
-   53
-  ],
-  [
-   145,
-   66,
-   33
-  ],
-  [
-   92,
-   94,
-   87
-  ],
-  [
-   73,
-   79,
-   60
-  ],
-  [
-   62,
-   59,
-   52
-  ],
-  [
-   57,
-   29,
-   19
-  ],
-  [
-   57,
-   0,
-   136
-  ],
-  [
-   0,
-   0,
-   0
-  ]
- ],
  "levels": [
   {
+   "display": "Treppenbauer (Tutorial)",
    "german": "Treppenbauer",
    "english": "Builders",
+   "author": "Simon",
+   "source": "levels/tutorial/basic/builders.txt",
+   "width": 640,
    "height": 320,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
    "initial": 10,
    "required": 1,
    "spawn_interval": 43,
@@ -113,12 +42,24 @@
    "solid": 69072,
    "steel": 9136,
    "solid_rle": 3984,
-   "steel_rle": 3394
+   "steel_rle": 3394,
+   "strip_bytes": 35849
   },
   {
+   "display": "Horizontalbohrer (Tutorial)",
    "german": "Horizontalbohrer",
    "english": "Bashers",
+   "author": "Simon",
+   "source": "levels/tutorial/basic/bashers.txt",
+   "width": 640,
    "height": 320,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
    "initial": 5,
    "required": 5,
    "spawn_interval": 42,
@@ -146,12 +87,24 @@
    "solid": 100990,
    "steel": 1385,
    "solid_rle": 3023,
-   "steel_rle": 1826
+   "steel_rle": 1826,
+   "strip_bytes": 47271
   },
   {
+   "display": "Vertikalgr\u00e4ber (Tutorial)",
    "german": "Vertikalgraeber",
    "english": "Diggers",
+   "author": "Simon",
+   "source": "levels/tutorial/basic/diggers.txt",
+   "width": 640,
    "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
    "initial": 20,
    "required": 10,
    "spawn_interval": 15,
@@ -181,15 +134,27 @@
      384
     ]
    ],
-   "solid": 92979,
+   "solid": 92534,
    "steel": 44138,
-   "solid_rle": 3712,
-   "steel_rle": 2336
+   "solid_rle": 3692,
+   "steel_rle": 2336,
+   "strip_bytes": 42197
   },
   {
+   "display": "Hacker (Tutorial)",
    "german": "Hacker und Platformer",
    "english": "Miners",
+   "author": "Simon/Wuzzy",
+   "source": "levels/tutorial/basic/miners.txt",
+   "width": 640,
    "height": 368,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
    "initial": 5,
    "required": 5,
    "spawn_interval": 57,
@@ -214,15 +179,971 @@
      352
     ]
    ],
-   "solid": 139266,
+   "solid": 138658,
    "steel": 47079,
    "solid_rle": 3706,
-   "steel_rle": 2352
+   "steel_rle": 2352,
+   "strip_bytes": 70923
   },
   {
+   "display": "About Face!",
+   "german": "",
+   "english": "About Face!",
+   "author": "Clam",
+   "source": "levels/single/clam/Humane/about-face.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 10,
+   "required": 10,
+   "spawn_interval": 50,
+   "supplies": [
+    0,
+    0,
+    18,
+    0,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     404,
+     66,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     288,
+     310
+    ]
+   ],
+   "solid": 107730,
+   "steel": 6560,
+   "solid_rle": 3572,
+   "steel_rle": 2896,
+   "strip_bytes": 56088
+  },
+  {
+   "display": "Tribute to Sliding",
+   "german": "",
+   "english": "Tribute to Sliding",
+   "author": "Clam Spammer",
+   "source": "levels/single/clam/Outtakes/tribute-to-sliding.txt",
+   "width": 640,
+   "height": 320,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 10,
+   "required": 8,
+   "spawn_interval": 32,
+   "supplies": [
+    0,
+    2,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     208,
+     176,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     448,
+     96
+    ]
+   ],
+   "solid": 35184,
+   "steel": 0,
+   "solid_rle": 1680,
+   "steel_rle": 1600,
+   "strip_bytes": 20364
+  },
+  {
+   "display": "Minimalistic Platforms",
+   "german": "",
+   "english": "Minimalistic Platforms",
+   "author": "Nepster",
+   "source": "levels/single/nepster/Planet/08_MinimalisticPlatforms.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 3,
+   "required": 2,
+   "spawn_interval": 50,
+   "supplies": [
+    1,
+    5,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     406,
+     -2,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     310,
+     282
+    ]
+   ],
+   "solid": 52648,
+   "steel": 0,
+   "solid_rle": 3123,
+   "steel_rle": 2000,
+   "strip_bytes": 20956
+  },
+  {
+   "display": "Scraping the Scripture",
+   "german": "",
+   "english": "Scraping the Scripture",
+   "author": "Simon",
+   "source": "levels/single/misc/miniatures/scrapingthescripture.txt",
+   "width": 320,
+   "height": 200,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 5,
+   "required": 5,
+   "spawn_interval": 7,
+   "supplies": [
+    0,
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     36,
+     51,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     236,
+     179
+    ]
+   ],
+   "solid": 23684,
+   "steel": 662,
+   "solid_rle": 1392,
+   "steel_rle": 608,
+   "strip_bytes": 15101
+  },
+  {
+   "display": "Solitary Confinement",
+   "german": "",
+   "english": "Solitary Confinement",
+   "author": "geoo",
+   "source": "levels/single/misc/miniatures/solitaryconfinement.txt",
+   "width": 288,
+   "height": 192,
+   "torus_x": 0,
+   "torus_y": 1,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 3,
+   "required": 3,
+   "spawn_interval": 1,
+   "supplies": [
+    0,
+    0,
+    0,
+    3,
+    1,
+    0
+   ],
+   "hatches": [
+    [
+     240,
+     96,
+     1
+    ],
+    [
+     48,
+     96,
+     1
+    ],
+    [
+     144,
+     192,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     160,
+     112
+    ]
+   ],
+   "solid": 51200,
+   "steel": 512,
+   "solid_rle": 896,
+   "steel_rle": 608,
+   "strip_bytes": 22775
+  },
+  {
+   "display": "Backslash",
+   "german": "",
+   "english": "Backslash",
+   "author": "geoo",
+   "source": "levels/single/lemforum/Daunting/backslash.txt",
+   "width": 384,
+   "height": 288,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 20,
+   "required": 16,
+   "spawn_interval": 4,
+   "supplies": [
+    4,
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hatches": [
+    [
+     176,
+     48,
+     1
+    ],
+    [
+     176,
+     112,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     128,
+     286
+    ],
+    [
+     256,
+     286
+    ]
+   ],
+   "solid": 1856,
+   "steel": 512,
+   "solid_rle": 870,
+   "steel_rle": 868,
+   "strip_bytes": 4793
+  },
+  {
+   "display": "3 Lix 1 Miner",
+   "german": "",
+   "english": "3 Lix 1 Miner",
+   "author": "geoo",
+   "source": "levels/single/geoo/wrappy/3lix1miner.txt",
+   "width": 256,
+   "height": 352,
+   "torus_x": 1,
+   "torus_y": 1,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 3,
+   "required": 3,
+   "spawn_interval": 1,
+   "supplies": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hatches": [
+    [
+     48,
+     256,
+     1
+    ],
+    [
+     80,
+     160,
+     1
+    ],
+    [
+     144,
+     96,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     160,
+     176
+    ]
+   ],
+   "solid": 86016,
+   "steel": 0,
+   "solid_rle": 1472,
+   "steel_rle": 1056,
+   "strip_bytes": 36309
+  },
+  {
+   "display": "Just Mine",
+   "german": "",
+   "english": "Just Mine",
+   "author": "geoo",
+   "source": "levels/single/geoo/wrappy/justmine.txt",
+   "width": 384,
+   "height": 368,
+   "torus_x": 1,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 32,
+   "required": 31,
+   "spawn_interval": 30,
+   "supplies": [
+    0,
+    0,
+    0,
+    0,
+    3,
+    0
+   ],
+   "hatches": [
+    [
+     184,
+     56,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     192,
+     336
+    ]
+   ],
+   "solid": 61440,
+   "steel": 12288,
+   "solid_rle": 1264,
+   "steel_rle": 1136,
+   "strip_bytes": 27890
+  },
+  {
+   "display": "Welcome to Space",
+   "german": "",
+   "english": "Welcome to Space",
+   "author": "geoo",
+   "source": "levels/single/geoo/wrappy/welcometospace.txt",
+   "width": 384,
+   "height": 160,
+   "torus_x": 1,
+   "torus_y": 1,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 20,
+   "required": 19,
+   "spawn_interval": 12,
+   "supplies": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     336,
+     48,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     96,
+     78
+    ]
+   ],
+   "solid": 9072,
+   "steel": 0,
+   "solid_rle": 620,
+   "steel_rle": 480,
+   "strip_bytes": 2770
+  },
+  {
+   "display": "Misaligned",
+   "german": "",
+   "english": "Misaligned",
+   "author": "geoo",
+   "source": "levels/single/misc/contests/misaligned.txt",
+   "width": 368,
+   "height": 192,
+   "torus_x": 1,
+   "torus_y": 1,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 60,
+   "required": 59,
+   "spawn_interval": 23,
+   "supplies": [
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "hatches": [
+    [
+     32,
+     48,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     288,
+     144
+    ]
+   ],
+   "solid": 65568,
+   "steel": 2048,
+   "solid_rle": 958,
+   "steel_rle": 704,
+   "strip_bytes": 32453
+  },
+  {
+   "display": "Overexposure",
+   "german": "",
+   "english": "Overexposure",
+   "author": "Rubix",
+   "source": "levels/single/rubix/Pleasant/overexposure.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    172,
+    255
+   ],
+   "initial": 20,
+   "required": 5,
+   "spawn_interval": 33,
+   "supplies": [
+    0,
+    0,
+    5,
+    5,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     450,
+     41,
+     -1
+    ]
+   ],
+   "goals": [
+    [
+     560,
+     368
+    ]
+   ],
+   "solid": 149468,
+   "steel": 0,
+   "solid_rle": 2963,
+   "steel_rle": 2000,
+   "strip_bytes": 71916
+  },
+  {
+   "display": "The Ice Box",
+   "german": "",
+   "english": "The Ice Box",
+   "author": "Rubix",
+   "source": "levels/single/rubix/Perplexing/theicebox.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    96,
+    96
+   ],
+   "initial": 8,
+   "required": 8,
+   "spawn_interval": 43,
+   "supplies": [
+    0,
+    4,
+    0,
+    8,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     160,
+     32,
+     -1
+    ],
+    [
+     464,
+     32,
+     1
+    ],
+    [
+     160,
+     32,
+     1
+    ],
+    [
+     464,
+     32,
+     -1
+    ],
+    [
+     464,
+     32,
+     1
+    ],
+    [
+     160,
+     32,
+     -1
+    ],
+    [
+     160,
+     32,
+     1
+    ],
+    [
+     464,
+     32,
+     -1
+    ]
+   ],
+   "goals": [
+    [
+     304,
+     352
+    ]
+   ],
+   "solid": 44225,
+   "steel": 0,
+   "solid_rle": 3393,
+   "steel_rle": 2000,
+   "strip_bytes": 18404
+  },
+  {
+   "display": "Ugly Bricks",
+   "german": "",
+   "english": "Ugly Bricks",
+   "author": "Nepster",
+   "source": "levels/single/nepster/Planet/19_UglyBricks.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 40,
+   "required": 40,
+   "spawn_interval": 10,
+   "supplies": [
+    5,
+    9,
+    2,
+    0,
+    3,
+    0
+   ],
+   "hatches": [
+    [
+     336,
+     248,
+     1
+    ],
+    [
+     176,
+     80,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     50,
+     384
+    ]
+   ],
+   "solid": 103096,
+   "steel": 5120,
+   "solid_rle": 2911,
+   "steel_rle": 2000,
+   "strip_bytes": 45870
+  },
+  {
+   "display": "Heed the Traffic Light",
+   "german": "",
+   "english": "Heed the Traffic Light",
+   "author": "Nepster",
+   "source": "levels/single/lemforum/Vicious/heedthetrafficlight.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 13,
+   "required": 12,
+   "spawn_interval": 25,
+   "supplies": [
+    1,
+    6,
+    3,
+    2,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     124,
+     32,
+     1
+    ],
+    [
+     36,
+     288,
+     1
+    ],
+    [
+     604,
+     288,
+     -1
+    ]
+   ],
+   "goals": [
+    [
+     476,
+     336
+    ]
+   ],
+   "solid": 57007,
+   "steel": 0,
+   "solid_rle": 6022,
+   "steel_rle": 2000,
+   "strip_bytes": 47151
+  },
+  {
+   "display": "Box of Tricks",
+   "german": "",
+   "english": "Box of Tricks",
+   "author": "Clam",
+   "source": "levels/single/clam/Arcane/box-of-tricks.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 80,
+   "required": 60,
+   "spawn_interval": 25,
+   "supplies": [
+    0,
+    0,
+    0,
+    20,
+    0,
+    0
+   ],
+   "hatches": [
+    [
+     128,
+     144,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     592,
+     264
+    ]
+   ],
+   "solid": 150608,
+   "steel": 1024,
+   "solid_rle": 2894,
+   "steel_rle": 2096,
+   "strip_bytes": 28289
+  },
+  {
+   "display": "Minefield",
+   "german": "",
+   "english": "Minefield",
+   "author": "geoo",
+   "source": "levels/single/geoo/sketchy/minefield.txt",
+   "width": 640,
+   "height": 400,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
+   "initial": 30,
+   "required": 1,
+   "spawn_interval": 1,
+   "supplies": [
+    99,
+    0,
+    0,
+    0,
+    0,
+    99
+   ],
+   "hatches": [
+    [
+     256,
+     160,
+     1
+    ],
+    [
+     256,
+     144,
+     1
+    ],
+    [
+     288,
+     160,
+     1
+    ],
+    [
+     320,
+     128,
+     1
+    ],
+    [
+     336,
+     112,
+     1
+    ],
+    [
+     352,
+     128,
+     1
+    ],
+    [
+     288,
+     192,
+     1
+    ],
+    [
+     352,
+     192,
+     1
+    ],
+    [
+     384,
+     224,
+     1
+    ],
+    [
+     416,
+     240,
+     1
+    ],
+    [
+     368,
+     272,
+     1
+    ],
+    [
+     336,
+     256,
+     1
+    ],
+    [
+     256,
+     320,
+     1
+    ],
+    [
+     288,
+     304,
+     1
+    ],
+    [
+     400,
+     144,
+     1
+    ],
+    [
+     416,
+     128,
+     1
+    ],
+    [
+     416,
+     96,
+     1
+    ],
+    [
+     208,
+     128,
+     1
+    ],
+    [
+     208,
+     144,
+     1
+    ],
+    [
+     240,
+     224,
+     1
+    ],
+    [
+     224,
+     240,
+     1
+    ],
+    [
+     192,
+     288,
+     1
+    ],
+    [
+     240,
+     96,
+     1
+    ],
+    [
+     368,
+     176,
+     1
+    ],
+    [
+     416,
+     304,
+     1
+    ],
+    [
+     304,
+     256,
+     1
+    ],
+    [
+     192,
+     192,
+     1
+    ],
+    [
+     368,
+     96,
+     1
+    ],
+    [
+     400,
+     320,
+     1
+    ],
+    [
+     208,
+     320,
+     1
+    ]
+   ],
+   "goals": [
+    [
+     304,
+     384
+    ]
+   ],
+   "solid": 71168,
+   "steel": 2048,
+   "solid_rle": 1968,
+   "steel_rle": 2000,
+   "strip_bytes": 32482
+  },
+  {
+   "display": "Teststrecke",
    "german": "Teststrecke",
    "english": "Test track",
+   "author": "",
+   "source": "",
+   "width": 640,
    "height": 320,
+   "torus_x": 0,
+   "torus_y": 0,
+   "background": [
+    0,
+    0,
+    0
+   ],
    "initial": 5,
    "required": 3,
    "spawn_interval": 30,
@@ -250,7 +1171,8 @@
    "solid": 44288,
    "steel": 1792,
    "solid_rle": 2408,
-   "steel_rle": 2344
+   "steel_rle": 2344,
+   "strip_bytes": 23481
   }
  ],
  "sprite_palette": [
