@@ -1,4 +1,4 @@
-# GeoLemminge 0.5.1 (Prototyp) für FreeGEOS
+# GeoLemminge 0.5.2 (Prototyp) für FreeGEOS
 
 GeoLemminge ist eine neu geschriebene FreeGEOS-Umsetzung des
 Puzzle-Spiels **Lix** von Simon Naarmann. Grafiken, Sprites,
@@ -9,6 +9,23 @@ GEOS-Umsetzung ist neu geschrieben. DejaVu-Schrift und
 nicht-CC0-Musik werden nicht verwendet.
 
 ![Treppenbauer](bilder/start.png)
+
+## Neu in 0.5.2
+
+- **F1 und ? öffnen die Hilfe:** Bis 0.5.1 rief das Spiel
+  bei F1 die Hilfe selbst auf
+  (`HelpSendHelpNotification` aus dem beweglichen
+  Segment); das blieb wirkungslos. Jetzt fängt die
+  Content-Klasse F1 ab (nur erster Druck, Alt/Strg+F1
+  bleiben Menütasten) und gibt die Taste an die
+  Oberfläche weiter, die die Hilfe über
+  `ATTR_GEN_HELP_FILE` + Kontext `TOC` öffnet – derselbe
+  Weg wie der ?-Knopf oben rechts. Hilfe
+  `GLEMMH.000` (16.712 Byte, Original-Layout mit
+  Rahmenlinie) gehört nach `USERDATA\HELP`,
+  `glemming.geo` nach `WORLD` (nur eine Fassung).
+  Mini-Icon `style = tool` unverändert.
+  ![Hilfe per F1](bilder/hilfe-f1.png)
 
 ## Neu in 0.5.1
 

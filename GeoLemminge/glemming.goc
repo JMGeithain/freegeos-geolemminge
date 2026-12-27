@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   GeoLemminge 0.5.1 (Prototyp) fuer FreeGEOS
+ *  PROJEKT:   GeoLemminge 0.5.2 (Prototyp) fuer FreeGEOS
  *  DATEI:     glemming.goc
  *
  *  Lemmings-aehnliches Spiel nach Lix von Simon Naarmann.
@@ -34,7 +34,9 @@
  ***********************************************************************/
 
 @include <stdapp.goh>
-@include <Objects/helpCC.goh>
+/* Kein helpCC mehr (0.5.2): Die Hilfe loest die Oberflaeche
+ * selbst aus (Fragezeichen und F1-Weiterreichung), das
+ * Programm ruft HelpSendHelpNotification nicht mehr auf. */
 @include <Objects/clipbrd.goh>
 #include <timer.h>
 #include <string.h>
@@ -180,7 +182,7 @@ static const optr skillIcons[GL_NSKILL] = {
     HINT_CENTER_CHILDREN_HORIZONTALLY;
 }
 @object GenGlyphClass GAboutLine1 = { GI_visMoniker = "GeoLemminge"; }
-@object GenGlyphClass GAboutLine2 = { GI_visMoniker = "Version 0.5.1 (Prototyp)"; }
+@object GenGlyphClass GAboutLine2 = { GI_visMoniker = "Version 0.5.2 (Prototyp)"; }
 @object GenGlyphClass GAboutLogoGlyph = {
     GI_visMoniker = list { @GAboutLogo };
 }
@@ -1309,6 +1311,29 @@ static void SetPaused(Boolean paused)
 
 @method GContentClass, MSG_META_KBD_CHAR
 {
+    /* F1 (0.5.2): Hilfe NICHT selbst ausloesen. Bis 0.5.1
+     * stand in MSG_GL_KEY ein direkter Aufruf von
+     * HelpSendHelpNotification() mit den Literalen "TOC"
+     * und HELP_FILE; diese Routine alloziert zuerst ihren
+     * Block - bewegliche Ressourcen koennen dabei wandern -
+     * und kopiert die Texte erst danach ueber die alten
+     * Zeiger, die dann ins Leere zeigen koennen (bei
+     * GeoWeihnacht KR-09, hier blieb F1 wirkungslos).
+     * Darum F1 jetzt wie bei GeoWeihnacht/GeoBounce nur
+     * beim ersten Druck an die Oberflaeche weiterreichen:
+     * Sie oeffnet ueber ATTR_GEN_HELP_FILE am
+     * Programmobjekt und ATTR_GEN_HELP_CONTEXT "TOC" am
+     * Hauptfenster dieselbe Hilfe wie der Fragezeichen-
+     * Knopf - ein Weg, kein Doppel-Oeffnen. Wiederholung
+     * und Loslassen werden geschluckt, damit die Hilfe
+     * nicht mehrfach aufgeht. Mit Alt/Strg bleibt F1 eine
+     * normale Taste fuer die Oberklasse (Menuekuerzel). */
+    if ((character >> 8) == CS_CONTROL && (byte) character == VC_F1 &&
+        !((flags >> 8) & (SS_LALT | SS_RALT | SS_LCTRL | SS_RCTRL))) {
+        if ((flags & CF_FIRST_PRESS) && !(flags & CF_RELEASE))
+            @send self::MSG_META_FUP_KBD_CHAR(character, flags, state);
+        return;
+    }
     if (!(flags & CF_STATE_KEY) &&
         !((flags >> 8) & (SS_LALT | SS_RALT | SS_LCTRL | SS_RCTRL))) {
         @call GGame::MSG_GL_KEY(character, flags, state);
@@ -1775,7 +1800,10 @@ static void PreComposeWindowed(void)
             if (!game.finished) SetPaused(!game.paused);
             return;
         case VC_F1:
-            HelpSendHelpNotification(HT_NORMAL_HELP, "TOC", HELP_FILE);
+            /* Kommt hier nicht mehr an: F1 faengt seit 0.5.2
+             * der Inhalt ab und reicht es an die Oberflaeche
+             * weiter (siehe MSG_META_KBD_CHAR oben). Kein
+             * eigener Hilfe-Aufruf mehr im Spiel. */
             return;
         case VC_F11:
             @call self::MSG_GL_FULLSCREEN();

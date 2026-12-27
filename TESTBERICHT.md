@@ -1,10 +1,56 @@
-# GeoLemminge – Testbericht 0.5.1 (und 0.3/0.4/0.5)
+# GeoLemminge – Testbericht 0.5.2 (und 0.3/0.4/0.5/0.5.1)
 
-Stand: 26. Dezember 2026. Basis ist der lokale 0.5-Stand
-inkl. Hilfe vom 25. Dezember (`fertig/GLEMMH.000`,
-16.696 Byte, nach `USERDATA\HELP`) und der ausführlichen
-Kommentare; nichts davon wurde entfernt. 0.5/0.5.1 sind
-nicht hochgeladen.
+Stand: 27. Dezember 2026. 0.5.1 steht seit
+26. Dezember 2026 auf `main` in
+https://github.com/JMGeithain/freegeos-geolemminge
+(Head `00ce849`, von Johannes bestätigt). 0.5.2 ist
+lokal gebaut und getestet, nicht hochgeladen. Am 27. Dezember 2026 wurde nur die
+Hilfe aus der unveränderten Quelle `HILFE-VORSCHLAG.TXT`
+im Original-Layout neu erzeugt (Überschrift mit nur
+unterem Rahmenrand 2 Pt; nur ein TOC-Kontext, daher
+keine klickbaren Themenzeilen mit Dreiecken):
+`GLEMMH.000` jetzt 16.712 statt 16.696 Byte, Programm
+0.5.1 unverändert.
+
+## 0.5.2: F1/? repariert (27. Dezember 2026)
+
+Ursache: F1 rief im Spiel selbst
+`HelpSendHelpNotification` auf (bewegliches Segment,
+wirkungslos). `ATTR_GEN_HELP_FILE` und Kontext `TOC`
+waren bereits gesetzt. Fix wie GeoWeihnacht 1.3.1 /
+GeoBounce 1.0.1: Content-Klasse fängt F1 ab, nur
+erster Druck, Alt/Strg+F1 bleiben Menütasten,
+Weitergabe per `MSG_META_FUP_KBD_CHAR` an die
+Oberfläche; kein eigener Hilfe-Aufruf mehr im Spiel,
+deutsch kommentiert. Mini-Icon `style = tool`
+unverändert.
+
+Bau: normal + EC, GOC je 0 Warnungen, 0 Fehler.
+`fertig/glemming.geo` 882.196 Byte (SHA-256
+`4b9e2bdb9e6a05f6c5db4e4a56aea721e56ece8c8d74db8d81fe690801c15908`)
+nach `WORLD`, `fertig/glemmiec.geo` 889.700 Byte
+(SHA-256
+`a1f7b4dac1495af9d4c9103f26e044d5955c8b462623351fa5975c4e817adbe3`,
+nur eine Fassung), `fertig/GLEMMH.000` 16.712 Byte
+(SHA-256
+`5967e4625fd210b14beee7820fd31b4a00eee0cf781e187388ae55cd31cb7c88`)
+nach `USERDATA\HELP`. Host-Tests:
+`test/check_zeichnen.py` 0 Fehler (inkl. neuer
+F1-Regressionsprüfung: kein Selbstaufruf,
+ATTR_GEN_HELP_FILE/TOC, FUP-Weitergabe),
+`test/check_levels.py` 21 Level, 0 Fehler.
+
+Basebox (Ensemble, Hilfe installiert): Level
+Treppenbauer läuft, Figuren unterwegs; F1 im Spiel
+öffnet Hilfe-TOC (Rahmenlinie, Berkeley, Umlaute),
+Bild-ab scrollt; Hilfe schließen, Spiel läuft
+weiter; ?-Knopf öffnet dieselbe Hilfe; L wechselt
+ins nächste Level; Info „Version 0.5.2“ mit
+JME-Logo, ESC schließt; Express-Menü zeigt farbiges
+Mini-Icon. Screenshot farbkorrigiert:
+`bilder/hilfe-f1.png`. Grenze: EC-Fassung nur
+gebaut, Start in Basebox durch gespeicherten
+Zustand vereitelt; Johannes' Retest steht aus.
 
 ## 0.5.1: Mini-Icon im Express-Menü
 

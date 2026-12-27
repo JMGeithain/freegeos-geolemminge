@@ -33,7 +33,23 @@ check('GHelpMenu' not in src and 'GHelpBtn' not in src,
       'kein Hilfe-Menue und kein Hilfe-Knopf')
 check('GeoLemminge' in src and '"GeoLix"' not in src,
       'Programm heisst GeoLemminge')
-check('Version 0.5.1' in src, 'Version 0.5.1 im Info-Dialog')
+check('Version 0.5.2' in src, 'Version 0.5.2 im Info-Dialog')
+# Regression 27.12.2026: F1 loeste die Hilfe selbst aus
+# (HelpSendHelpNotification) und blieb wirkungslos. Jetzt
+# reicht der Inhalt F1 nur beim ersten Druck an die
+# Oberflaeche weiter (ATTR_GEN_HELP_FILE + Kontext TOC,
+# derselbe Weg wie der Fragezeichen-Knopf).
+code_ohne_kommentare = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
+check('HelpSendHelpNotification' not in code_ohne_kommentare,
+      'keine Hilfe-Selbstausloesung mehr im Code')
+check('ATTR_GEN_HELP_FILE = HELP_FILE;' in src and
+      'ATTR_GEN_HELP_CONTEXT = "TOC";' in src,
+      'Hilfe-Datei und Kontext TOC an Programm/Hauptfenster')
+kbd = body('@method GContentClass, MSG_META_KBD_CHAR')
+check('VC_F1' in kbd and 'CF_FIRST_PRESS' in kbd and
+      'MSG_META_FUP_KBD_CHAR' in kbd and
+      'SS_LALT' in kbd and 'SS_LCTRL' in kbd,
+      'F1 nur erster Druck an Oberflaeche, Alt/Strg+F1 Menue')
 # Regression 26.12.2026: Mini-Icon ohne style=tool fehlt
 # im Express-Menue (generisches Symbol statt Figur).
 icon = (pathlib.Path(__file__).parent.parent /
