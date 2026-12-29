@@ -1,4 +1,4 @@
-# GeoLemminge 0.5.2 (Prototyp) für FreeGEOS
+# GeoLemminge 0.5.3 (Prototyp) für FreeGEOS
 
 GeoLemminge ist eine neu geschriebene FreeGEOS-Umsetzung des
 Puzzle-Spiels **Lix** von Simon Naarmann. Grafiken, Sprites,
@@ -9,6 +9,14 @@ GEOS-Umsetzung ist neu geschrieben. DejaVu-Schrift und
 nicht-CC0-Musik werden nicht verwendet.
 
 ![Treppenbauer](bilder/start.png)
+
+## Neu in 0.5.3
+
+- **KI-Zeile im Info-Dialog:** zusätzlich „Programmiert mit
+  Hilfe von KI (Muse, ChatGPT und Claude)“. Lix-/CC0-Credit,
+  Logo und Hilfe `GLEMMH.000` (nach `USERDATA\HELP`) bleiben
+  unverändert; `glemming.geo` nach `WORLD` (nur eine Fassung).
+  Keine Funktionsänderung.
 
 ## Neu in 0.5.2
 

@@ -1,6 +1,6 @@
 /***********************************************************************
  *
- *  PROJEKT:   GeoLemminge 0.5.2 (Prototyp) fuer FreeGEOS
+ *  PROJEKT:   GeoLemminge 0.5.3 (Prototyp) fuer FreeGEOS
  *  DATEI:     glemming.goc
  *
  *  Lemmings-aehnliches Spiel nach Lix von Simon Naarmann.
@@ -176,13 +176,14 @@ static const optr skillIcons[GL_NSKILL] = {
 @object GenInteractionClass GAboutDialog = {
     GI_visMoniker = "Info \237ber GeoLemminge";
     GI_comp = @GAboutLine1, @GAboutLine2, @GAboutLogoGlyph,
-              @GAboutLine4, @GAboutLine5, @GAboutLine6, @GAboutOK;
+              @GAboutLine4, @GAboutLine5, @GAboutLine6,
+              @GAboutLine7, @GAboutOK;
     GII_visibility = GIV_DIALOG;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
     HINT_CENTER_CHILDREN_HORIZONTALLY;
 }
 @object GenGlyphClass GAboutLine1 = { GI_visMoniker = "GeoLemminge"; }
-@object GenGlyphClass GAboutLine2 = { GI_visMoniker = "Version 0.5.2 (Prototyp)"; }
+@object GenGlyphClass GAboutLine2 = { GI_visMoniker = "Version 0.5.3 (Prototyp)"; }
 @object GenGlyphClass GAboutLogoGlyph = {
     GI_visMoniker = list { @GAboutLogo };
 }
@@ -191,6 +192,11 @@ static const optr skillIcons[GL_NSKILL] = {
 }
 @object GenGlyphClass GAboutLine5 = { GI_visMoniker = "2026 \251 by M\232llerjaner"; }
 @object GenGlyphClass GAboutLine6 = { GI_visMoniker = "Johannes M\232ller, Syhra"; }
+/* Johannes' einheitliche KI-Zeile aller Apps (28.12.2026) als
+ * eigene Textzeile; Lix-/CC0-Credit darueber bleibt erhalten. */
+@object GenGlyphClass GAboutLine7 = {
+    GI_visMoniker = "Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)";
+}
 @object GenTriggerClass GAboutOK = {
     GI_visMoniker = "OK";
     GI_attrs = @default | GA_SIGNAL_INTERACTION_COMPLETE

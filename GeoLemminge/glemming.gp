@@ -1,6 +1,6 @@
 ##############################################################################
 #
-#  PROJEKT:   GeoLemminge 0.5.2 (Prototyp) fuer FreeGEOS
+#  PROJEKT:   GeoLemminge 0.5.3 (Prototyp) fuer FreeGEOS
 #  DATEI:     glemming.gp - Geode-Parameter fuer den GLUE-Linker
 #
 ##############################################################################

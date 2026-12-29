@@ -1,4 +1,4 @@
-# GeoLemminge – Testbericht 0.5.2 (und 0.3/0.4/0.5/0.5.1)
+# GeoLemminge – Testbericht 0.5.3 (und 0.3/0.4/0.5/0.5.1/0.5.2)
 
 Stand: 27. Dezember 2026. 0.5.1 steht seit
 26. Dezember 2026 auf `main` in
@@ -11,6 +11,14 @@ unterem Rahmenrand 2 Pt; nur ein TOC-Kontext, daher
 keine klickbaren Themenzeilen mit Dreiecken):
 `GLEMMH.000` jetzt 16.712 statt 16.696 Byte, Programm
 0.5.1 unverändert.
+
+## 0.5.3: KI-Zeile im Info-Dialog (28. Dezember 2026)
+
+Info-Dialog zusätzlich „Programmiert mit Hilfe von KI
+(Muse, ChatGPT und Claude)“, Lix-/CC0-Credit erhalten.
+Basebox 640×480: Info geöffnet (Screenshot bilder/info.png),
+ESC schließt, erneut geöffnet, OK schließt. Hilfe
+GLEMMH.000 unverändert. Nichts hochgeladen.
 
 ## 0.5.2: F1/? repariert (27. Dezember 2026)
 
