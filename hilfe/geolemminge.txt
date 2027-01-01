@@ -1,0 +1,30 @@
+# TOC | GeoLemminge – Hilfe
+Bringe genügend Figuren vom Eingang zum Ausgang. Die Figuren laufen von selbst; du gibst ihnen Fähigkeiten, damit sie den Weg schaffen.
+> Fähigkeiten -> Faehigkeiten
+> Tasten -> Tasten
+> Level wählen -> Level
+
+# Faehigkeiten | Fähigkeiten
+Wähle unten eine Fähigkeit oder drücke eine Zifferntaste, und klicke dann auf eine Figur.
+* **1 Blocker:** Die Figur bleibt stehen und dreht die anderen um.
+* **2 Treppenbauer:** Die Figur baut eine Treppe nach oben.
+* **3 Basher:** Die Figur gräbt waagerecht durch zerstörbares Gelände.
+* **4 Gräber:** Die Figur gräbt senkrecht nach unten.
+* **5 Miner:** Die Figur gräbt schräg nach unten.
+* **6 Sprengen:** Die Figur bekommt einen Countdown von fünf Sekunden, dann explodiert sie und reißt einen Krater in zerstörbares Gelände.
+Stahl kann nicht zerstört werden.
+Die Vorräte stehen in der Leiste; eine 99 bedeutet: unendlich viele.
+
+# Tasten | Tasten
+* **Leertaste oder Esc:** Pause ein oder aus
+* **1 bis 6:** Fähigkeit wählen
+* **R:** Level neu starten
+* **L:** nächstes Level
+* **F11:** Vollbild ein oder aus
+* **F1:** diese Hilfe
+Fähigkeiten kannst du auch in der Pause vergeben.
+
+# Level | Level wählen
+Im Menü **Spiel** steht die Levelauswahl mit allen 21 Leveln.
+* **OK** startet das gewählte Level.
+* **Abbrechen** oder Esc lässt das laufende Spiel unverändert.
